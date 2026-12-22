@@ -300,6 +300,7 @@ def _build_pg_loop_clients(
         RETRIEVAL_MCP_ADMIN_URL=MCP_ADMIN_BASE_URL,
         RETRIEVAL_MCP_ADMIN_TOKEN=ADMIN_TOKEN,
         GOLDEN_QA_MIN_SCORE=0.80,
+        WORKBENCH_ALLOW_INSECURE_LOCAL_DEV=True,
     )
     llm_factory = LLMClientFactory(
         settings=llm_settings, clients={LLMProvider.DEEPSEEK: _ContextAwareMockLLM()}

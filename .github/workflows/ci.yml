@@ -1,0 +1,217 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-and-gates:
+    name: Unit Tests & Architecture Gates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements-phase2.txt
+            requirements-phase3.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-phase2.txt -r requirements-phase3.txt python-dotenv jieba rank-bm25 numpy
+
+      - name: Prepare git-ignored demo_doc_only docs directory
+        run: mkdir -p packs/demo_doc_only/docs
+
+      - name: Run full unit and acceptance tests
+        run: pytest --ignore=tests/test_badcase_golden_loop_pg.py -q
+
+      - name: Run SQL read-only guard check
+        run: python packs/demo_starfield/scripts/check_sql_guard.py
+
+      - name: Run physical isolation & pack_loader zero-reverse-import gates
+        run: |
+          pytest engine/pack_loader/tests/test_pack_loader.py -k zero_reverse_imports -q
+          python - <<'PY'
+          import ast
+          import pathlib
+          import sys
+
+          rules = [
+              (
+                  "apps/workbench",
+                  {
+                      "engine.retrieval",
+                      "engine.ingestion",
+                      "engine.db_mcp",
+                      "retriever",
+                      "chunker",
+                      "chromadb",
+                      "rank_bm25",
+                      "jieba",
+                      "sentence_transformers",
+                  },
+              ),
+              (
+                  "engine/orchestration",
+                  {
+                      "engine.retrieval",
+                      "engine.ingestion",
+                      "engine.db_mcp",
+                      "retriever",
+                      "chunker",
+                      "chromadb",
+                      "rank_bm25",
+                      "jieba",
+                      "sentence_transformers",
+                  },
+              ),
+              (
+                  "engine/conflict_checker",
+                  {
+                      "engine.retrieval",
+                      "engine.ingestion",
+                      "engine.db_mcp",
+                      "retriever",
+                      "chunker",
+                      "chromadb",
+                      "rank_bm25",
+                      "jieba",
+                      "sentence_transformers",
+                  },
+              ),
+              (
+                  "engine/eval",
+                  {
+                      "engine.retrieval",
+                      "engine.ingestion",
+                      "engine.db_mcp",
+                      "retriever",
+                      "chunker",
+                      "chromadb",
+                      "rank_bm25",
+                      "jieba",
+                      "sentence_transformers",
+                  },
+              ),
+              (
+                  "engine/ingestion",
+                  {"engine.retrieval", "engine.orchestration", "apps.workbench"},
+              ),
+          ]
+
+          errors: list[str] = []
+          for root_str, forbidden in rules:
+              for path in sorted(pathlib.Path(root_str).rglob("*.py")):
+                  if "tests" in path.parts:
+                      continue
+                  tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+                  for node in ast.walk(tree):
+                      mods: list[str] = []
+                      if isinstance(node, ast.Import):
+                          mods = [alias.name for alias in node.names]
+                      elif isinstance(node, ast.ImportFrom) and node.module:
+                          mods = [node.module]
+                      for mod in mods:
+                          for ban in forbidden:
+                              if mod == ban or mod.startswith(ban + "."):
+                                  errors.append(f"{path}: forbidden import {mod}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print("Physical isolation gate passed!")
+          PY
+
+  pg-integration:
+    name: PostgreSQL & pgvector Integration
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: doc_rag_starfield
+          POSTGRES_USER: doc_rag
+          POSTGRES_PASSWORD: doc_rag_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U doc_rag -d doc_rag_starfield"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=12
+
+    env:
+      DATABASE_URL: postgresql://doc_rag:doc_rag_ci_password@127.0.0.1:5432/doc_rag_starfield
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements-phase2.txt
+            requirements-phase3.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-phase2.txt -r requirements-phase3.txt python-dotenv numpy
+
+      - name: Apply PostgreSQL migrations (sql/001~005)
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import psycopg
+
+          dsn = os.environ["DATABASE_URL"]
+          sql_files = sorted(Path("sql").glob("00[1-5]_*.sql"))
+          assert len(sql_files) == 5, f"Expected 5 migration files, found {sql_files}"
+          with psycopg.connect(dsn, autocommit=True) as conn:
+              with conn.cursor() as cur:
+                  for sql_path in sql_files:
+                      print(f"Applying {sql_path}...")
+                      cur.execute(sql_path.read_text(encoding="utf-8"))
+          print("All 001~005 migrations applied successfully.")
+          PY
+
+      - name: Apply dynamic pgvector HNSW index for demo_starfield
+        env:
+          PROJECT_PACK: packs/demo_starfield
+        run: |
+          python scripts/init_pgvector_hnsw.py --apply
+          python - <<'PY'
+          import os
+          import psycopg
+
+          dsn = os.environ["DATABASE_URL"]
+          with psycopg.connect(dsn) as conn:
+              with conn.cursor() as cur:
+                  cur.execute(
+                      "SELECT indexname FROM pg_indexes WHERE tablename = 'child_chunks' AND indexname = %s",
+                      ("idx_child_chunks_hnsw_prod_d1024",),
+                  )
+                  row = cur.fetchone()
+                  assert row is not None, "HNSW index idx_child_chunks_hnsw_prod_d1024 not found!"
+                  print(f"Verified HNSW index landed: {row[0]}")
+          PY
+
+      - name: Run PostgreSQL Badcase-to-GoldenQA closed-loop integration test
+        env:
+          STORAGE_BACKEND: postgres
+        run: pytest tests/test_badcase_golden_loop_pg.py -q

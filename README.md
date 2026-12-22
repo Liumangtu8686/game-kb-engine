@@ -1,5 +1,8 @@
 # doc-rag-workbench — 通用游戏知识库引擎 + 可插拔 Project Pack 架构
 
+[![CI](https://github.com/Liumangtu8686/game-kb-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Liumangtu8686/game-kb-engine/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 一套面向游戏策划文档与只读线上配置库的**通用 RAG 问答、多源冲突检测与离线评测工作台**。系统已拆分为 **「通用引擎 `engine/` + 可插拔项目适配包 `packs/` + 轻量工作台 `apps/workbench/`」**：新游戏接入只需新增 Project Pack 配置（YAML + 词典 + Schema 清单 + 评测集），常见接入无需修改通用引擎源码。
 
 ---
