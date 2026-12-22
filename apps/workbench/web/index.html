@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>doc-rag-workbench · 通用知识库 RAG 工作台</title>
+  <link rel="stylesheet" href="./css/app.css" />
+  <link rel="stylesheet" href="./css/ingestion.css" />
+  <link rel="stylesheet" href="./css/eval_lab.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand"><span class="brand-dot"></span><span>doc-rag-workbench</span></div>
+        <nav class="nav-tabs">
+          <button type="button" class="nav-tab active" data-tab="chat">💬 智能问答</button>
+          <button type="button" class="nav-tab" data-tab="ingestion">📄 文档清洗与切块审核</button>
+          <button type="button" class="nav-tab" data-tab="eval">🧪 离线评测实验室</button>
+          <button type="button" class="nav-tab" data-tab="feedback">🔁 错题本与回流</button>
+          <button type="button" class="nav-tab" data-tab="evolution">🧠 团队记忆与盲区</button>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <span id="pack-identity-pill" class="badge mono" title="当前实例加载的只读项目身份与生效发布（通过 PROJECT_PACK 重启切换）">PACK: loading...</span>
+        <span id="health-pill" class="health-pill">CHECKING...</span>
+        <button id="open-retrieval-cfg-btn" type="button" class="btn btn-sm">⚙️ 全局检索配置</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Tab 1: 智能问答 -->
+      <section id="tab-chat" class="tab-panel active">
+        <div class="chat-layout">
+          <aside class="sidebar">
+            <div>
+              <h4 class="section-title">模型与网关配置</h4>
+              <div class="form-group">
+                <label>Provider</label>
+                <select id="chat-provider" class="input-control">
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="gemini">Gemini</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Model</label>
+              <input id="chat-model" class="input-control mono" type="text" placeholder="deepseek-chat" />
+            </div>
+            <div class="form-group">
+              <label>Runtime API Key <span class="small muted">仅当前会话</span></label>
+              <input id="chat-api-key" class="input-control mono" type="password" placeholder="留空则使用服务端 .env 默认" autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label>Base URL (可选覆盖)</label>
+              <input id="chat-base-url" class="input-control mono" type="text" placeholder="可选覆盖 Base URL" />
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label>Mode</label>
+                <select id="chat-mode" class="input-control">
+                  <option value="fast">Fast (Workflow)</option>
+                  <option value="deep">Deep (Agent≤3)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Top-K <span class="small muted">(留空用全局)</span></label>
+                <input id="chat-top-k" class="input-control mono" type="number" min="1" max="20" placeholder="全局" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Temperature</label>
+              <input id="chat-temp" class="input-control mono" type="number" min="0" max="1.5" step="0.1" value="0.1" />
+            </div>
+            <div class="form-row-2">
+              <button id="chat-save-env-btn" type="button" class="btn btn-primary">💾 保存到 .env</button>
+              <button id="chat-clear-btn" type="button" class="btn">清空对话历史</button>
+            </div>
+            <div class="small muted">提示：默认读取服务端 .env；点击「保存到 .env」可持久化并立即生效。</div>
+          </aside>
+
+          <div class="chat-main">
+            <div id="chat-thread" class="chat-thread"></div>
+            <div id="chat-status-line" class="status-line hidden"></div>
+            <div class="chat-composer">
+              <textarea id="chat-input" class="input-control" placeholder="输入知识库文档相关问题（Enter 发送，Shift+Enter 换行）..."></textarea>
+              <button id="chat-send-btn" type="button" class="btn btn-primary">发送</button>
+              <button id="chat-stop-btn" type="button" class="btn btn-danger hidden">停止生成</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: 文档清洗与切块审核 -->
+      <section id="tab-ingestion" class="tab-panel">
+        <div id="ingestion-workbench-root" class="ingestion-root"></div>
+      </section>
+
+      <!-- Tab 3: 离线评测实验室 -->
+      <section id="tab-eval" class="tab-panel">
+        <div class="lab-root">
+          <div class="lab-subtabs-bar">
+            <div class="lab-subtabs">
+              <button type="button" class="lab-subtab active" data-lab-tab="retrieval">纯检索调参</button>
+              <button type="button" class="lab-subtab" data-lab-tab="dataset">评测集编辑<span id="lab-ds-count-badge"></span></button>
+              <button type="button" class="lab-subtab" data-lab-tab="e2e">端到端 LLM 评测</button>
+              <button type="button" class="lab-subtab" data-lab-tab="trends">实验趋势看板</button>
+            </div>
+          </div>
+          <div id="lab-retrieval-root" class="lab-subpanel active" data-lab-panel="retrieval"></div>
+          <div id="lab-dataset-root" class="lab-subpanel" data-lab-panel="dataset"></div>
+          <div class="lab-subpanel" data-lab-panel="e2e">
+        <div class="page-scroll">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>端到端评测控制台（全量 / 抽测）</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="eval-sync-chat-btn" type="button" class="btn btn-sm">同步问答栏配置</button>
+                <button id="eval-refresh-btn" type="button" class="btn btn-sm">刷新列表</button>
+                <button id="eval-start-btn" type="button" class="btn btn-primary btn-sm">启动评测</button>
+              </div>
+            </div>
+            <div class="form-row-2" style="gap:14px;">
+              <div class="form-group">
+                <label>被测 Provider / Model</label>
+                <div class="form-row-2">
+                  <select id="eval-provider" class="input-control">
+                    <option value="deepseek">deepseek</option>
+                    <option value="openai">openai</option>
+                    <option value="gemini">gemini</option>
+                  </select>
+                  <input id="eval-model" class="input-control mono" type="text" placeholder="deepseek-chat" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>被测 API Key / Base URL</label>
+                <div class="form-row-2">
+                  <input id="eval-api-key" class="input-control mono" type="password" placeholder="留空复用问答栏或 .env" autocomplete="off" />
+                  <input id="eval-base-url" class="input-control mono" type="text" placeholder="可选 Base URL" />
+                </div>
+              </div>
+            </div>
+            <div class="form-row-2" style="gap:14px;margin-top:10px;">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>编排模式</label>
+                  <select id="eval-mode" class="input-control">
+                    <option value="fast">fast</option>
+                    <option value="deep">deep</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>并发数</label>
+                  <input id="eval-concurrency" class="input-control mono" type="number" min="1" max="16" value="4" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Limit (留空全量)</label>
+                  <input id="eval-limit" class="input-control mono" type="number" min="1" placeholder="全量" />
+                </div>
+                <div class="form-group">
+                  <label>断点续跑 Run ID</label>
+                  <input id="eval-resume-id" class="input-control mono" type="text" placeholder="可选 run_id" />
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:18px;margin-top:12px;flex-wrap:wrap;align-items:center;">
+              <label class="checkbox-inline"><input id="eval-only-subset" type="checkbox" /> 冲突+拒答抽测 (only_conflict_and_refusal)</label>
+              <label class="checkbox-inline"><input id="eval-enable-judge" type="checkbox" /> 启用 LLM-as-a-Judge 忠实度与覆盖率</label>
+            </div>
+            <div id="judge-config-box" class="form-row-2 hidden" style="gap:14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+              <div class="form-row-2">
+                <select id="judge-provider" class="input-control">
+                  <option value="deepseek">deepseek</option>
+                  <option value="openai">openai</option>
+                  <option value="gemini">gemini</option>
+                </select>
+                <input id="judge-model" class="input-control mono" type="text" placeholder="Judge Model" />
+              </div>
+              <div class="form-row-2">
+                <input id="judge-api-key" class="input-control mono" type="password" placeholder="Judge API Key" autocomplete="off" />
+                <input id="judge-base-url" class="input-control mono" type="text" placeholder="Judge Base URL" />
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div id="eval-run-status" class="mono small">尚未选择评测任务</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="eval-run-select" class="input-control mono" style="width:230px;"></select>
+                <select id="eval-baseline-select" class="input-control mono" style="width:230px;"></select>
+                <button id="eval-compare-btn" type="button" class="btn btn-sm">对比基线 Δ</button>
+              </div>
+            </div>
+            <div class="progress-track"><div id="eval-progress-fill" class="progress-fill" style="width:0%"></div></div>
+            <div id="eval-kpi-grid" class="kpi-grid" style="margin-top:14px;"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header"><h3>重点分桶指标 (cross_doc_conflict / tbd_and_unanswerable)</h3></div>
+            <div id="eval-buckets"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>逐题评测明细</h3>
+              <label class="checkbox-inline"><input id="eval-only-failed" type="checkbox" /> 仅看拒答失败 / 越界引用 / 异常题</label>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>状态</th><th>分类</th><th>问题与回答明细</th><th>期望 / 实际</th><th>溯源合规 (越界)</th></tr></thead>
+              <tbody id="eval-items-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+          </div>
+          <div id="lab-trends-root" class="lab-subpanel" data-lab-panel="trends"></div>
+        </div>
+      </section>
+
+      <!-- Tab 4: 错题本与回流 -->
+      <section id="tab-feedback" class="tab-panel">
+        <div class="page-scroll">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>待审核 Badcase 队列 <span id="badcase-counts" class="small muted mono"></span></h3>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select id="badcase-status-filter" class="input-control" style="width:160px;">
+                  <option value="">全部状态</option>
+                  <option value="pending" selected>pending (待审核)</option>
+                  <option value="graduated_eval">graduated_eval</option>
+                  <option value="graduated_golden_qa">graduated_golden_qa</option>
+                  <option value="doc_issue_logged">doc_issue_logged</option>
+                  <option value="ignored">ignored</option>
+                </select>
+                <button id="badcase-refresh-btn" type="button" class="btn btn-sm">刷新</button>
+              </div>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>ID / 状态</th><th>归因</th><th>原问题与 Trace</th><th>人工分诊动作</th></tr></thead>
+              <tbody id="badcases-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>黄金错题本 (Golden QA) <span id="golden-counts" class="small muted mono"></span></h3>
+              <div style="display:flex;gap:8px;">
+                <button id="golden-refresh-btn" type="button" class="btn btn-sm">刷新</button>
+                <button id="golden-create-btn" type="button" class="btn btn-primary btn-sm">+ 新增黄金错题</button>
+              </div>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>ID / 状态</th><th>标准问答与备注</th><th>绑定文档锚点</th><th>操作</th></tr></thead>
+              <tbody id="golden-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 5: 团队记忆与盲区 -->
+      <section id="tab-evolution" class="tab-panel">
+        <div id="evolution-root" class="page-scroll"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Right Evidence Drawer -->
+  <aside id="evidence-drawer" class="drawer">
+    <div class="drawer-header">
+      <strong>🔍 溯源原文与四路评分</strong>
+      <button id="drawer-close-btn" type="button" class="btn btn-sm">关闭</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- Modal: Thumbs Down Badcase Attribution -->
+  <div id="badcase-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <h3 style="margin:0;">👎 提报 Badcase（人工审核后才可回流）</h3>
+      <div class="form-group">
+        <label>问题归因</label>
+        <select id="badcase-reason" class="input-control">
+          <option value="hallucination">hallucination · 越界脑补/幻觉</option>
+          <option value="retrieval_miss">retrieval_miss · 检索漏召回</option>
+          <option value="bad_citation">bad_citation · 角标溯源错误</option>
+          <option value="conflict_missed">conflict_missed · 未识别跨文档冲突</option>
+          <option value="over_refusal">over_refusal · 误拒答</option>
+          <option value="should_refuse">should_refuse · 应拒答未拒答</option>
+          <option value="incomplete">incomplete · 回答不完整</option>
+          <option value="other">other · 其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>补充说明 / 正确口径提示</label>
+        <textarea id="badcase-note" class="input-control" placeholder="描述错误点或预期答案..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="badcase-cancel-btn" type="button" class="btn">取消</button>
+        <button id="badcase-submit-btn" type="button" class="btn btn-primary">提交 Badcase</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Save DB Query as SQL Few-shot Example -->
+  <div id="sql-example-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <h3 style="margin:0;">⭐ 收藏为查库范例（SQL_EXAMPLES.yaml）</h3>
+      <div class="form-group">
+        <label>标准问题（可微调） *</label>
+        <input id="sqlex-question" class="input-control" type="text" placeholder="例如：某商品或活动的限购次数和刷新间隔是多少？" />
+      </div>
+      <div class="form-group">
+        <label>关联数据表（逗号分隔）</label>
+        <input id="sqlex-tables" class="input-control mono" type="text" placeholder="例如：cfg_shop_pack（填写本项目真实配置表名）" />
+      </div>
+      <div class="form-group">
+        <label>只读 SQL 示例 *</label>
+        <textarea id="sqlex-sql" class="input-control mono" placeholder="SELECT ... FROM ... LIMIT 20"></textarea>
+      </div>
+      <div class="form-group">
+        <label>补充备注（字段单位/黑话/注意点）</label>
+        <textarea id="sqlex-note" class="input-control" placeholder="例如：冷却字段单位为秒，需按项目单位规则换算为小时或天"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="sqlex-cancel-btn" type="button" class="btn">取消</button>
+        <button id="sqlex-submit-btn" type="button" class="btn btn-primary">保存到范例本</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Graduate to Eval Dataset -->
+  <div id="graduate-eval-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <h3 style="margin:0;">沉淀进回归评测集 (eval_dataset.jsonl)</h3>
+      <div class="form-group"><label>问题</label><input id="grad-eval-question" class="input-control" type="text" /></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>角色</label><input id="grad-eval-role" class="input-control" type="text" /></div>
+        <div class="form-group"><label>分类</label><input id="grad-eval-category" class="input-control" type="text" /></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>难度</label>
+          <select id="grad-eval-difficulty" class="input-control"><option value="easy">easy</option><option value="medium" selected>medium</option><option value="hard">hard</option></select>
+        </div>
+        <div class="form-group">
+          <label>期望行为</label>
+          <select id="grad-eval-behavior" class="input-control">
+            <option value="answer">answer</option>
+            <option value="point_out_conflict">point_out_conflict</option>
+            <option value="state_tbd_or_reserved">state_tbd_or_reserved</option>
+            <option value="refuse">refuse</option>
+          </select>
+        </div>
+      </div>
+      <label class="checkbox-inline"><input id="grad-eval-unanswerable" type="checkbox" /> 属于不可回答/应拒答题 (is_unanswerable)</label>
+      <div class="form-group"><label>期望文档 (每行一个 doc_id)</label><textarea id="grad-eval-docs" class="input-control mono"></textarea></div>
+      <div class="form-group"><label>必须包含关键事实 (逗号或换行分隔)</label><textarea id="grad-eval-facts" class="input-control"></textarea></div>
+      <div class="form-group"><label>参考答案</label><textarea id="grad-eval-ref-answer" class="input-control"></textarea></div>
+      <div class="modal-actions">
+        <button id="grad-eval-cancel-btn" type="button" class="btn">取消</button>
+        <button id="grad-eval-submit-btn" type="button" class="btn btn-primary">确认写入评测集</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Graduate / Create / Edit Golden QA -->
+  <div id="golden-qa-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <h3 id="golden-modal-title" style="margin:0;">黄金错题本</h3>
+      <div class="form-group"><label>标准问句</label><input id="golden-question" class="input-control" type="text" /></div>
+      <div class="form-group"><label>核实标准答案 *</label><textarea id="golden-answer" class="input-control"></textarea></div>
+      <div class="form-group"><label>推理/口径说明</label><textarea id="golden-note" class="input-control"></textarea></div>
+      <div class="form-group"><label>绑定文档 (每行 doc_id|doc_hash)</label><textarea id="golden-bound-docs" class="input-control mono"></textarea></div>
+      <label id="golden-refresh-row" class="checkbox-inline hidden"><input id="golden-refresh-hashes" type="checkbox" checked /> 自动刷新绑定文档最新 content_hash 并激活</label>
+      <div class="modal-actions">
+        <button id="golden-cancel-btn" type="button" class="btn">取消</button>
+        <button id="golden-submit-btn" type="button" class="btn btn-success">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Global Retrieval Config -->
+  <div id="retrieval-cfg-modal" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width:680px;">
+      <h3 style="margin:0;">全局检索层配置（保存后固定，Codex / 外部 MCP / LLM 问答共用）</h3>
+      <div class="form-row-2">
+        <div class="form-group"><label>Embedding 模型</label><input id="rc-embedding-model" class="input-control mono" type="text" /></div>
+        <div class="form-group"><label>Top-K / Min Score / 拒答阈值</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+            <input id="rc-top-k" class="input-control mono" type="number" min="1" max="20" title="top_k" />
+            <input id="rc-min-score" class="input-control mono" type="number" min="0" max="1" step="0.01" title="min_score" />
+            <input id="rc-refusal-threshold" class="input-control mono" type="number" min="0" max="1" step="0.01" title="refusal_top1_threshold" />
+          </div>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="checkbox-inline"><input id="rc-enable-dense" type="checkbox" /> 启用 Dense 向量召回 (Top-N)</label>
+          <input id="rc-dense-top-n" class="input-control mono" type="number" min="1" max="100" />
+        </div>
+        <div class="form-group">
+          <label class="checkbox-inline"><input id="rc-enable-bm25" type="checkbox" /> 启用 BM25 稀疏召回 (Top-N)</label>
+          <input id="rc-bm25-top-n" class="input-control mono" type="number" min="1" max="100" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="checkbox-inline"><input id="rc-enable-rrf" type="checkbox" /> 启用 RRF 融合 (k)</label>
+          <input id="rc-rrf-k" class="input-control mono" type="number" min="1" max="500" />
+        </div>
+        <div class="form-group">
+          <label class="checkbox-inline"><input id="rc-enable-rerank" type="checkbox" /> 启用 Rerank 精排 (Top-N)</label>
+          <input id="rc-rerank-top-n" class="input-control mono" type="number" min="1" max="100" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Rerank 模式 / Provider</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <select id="rc-rerank-mode" class="input-control"><option value="api">api</option><option value="local">local</option></select>
+            <input id="rc-rerank-provider" class="input-control mono" type="text" />
+          </div>
+        </div>
+        <div class="form-group"><label>Rerank 模型</label><input id="rc-rerank-model" class="input-control mono" type="text" /></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>父块展开模式 / 字数预算</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <select id="rc-expand" class="input-control">
+              <option value="auto">auto</option><option value="none">none</option>
+              <option value="section">section</option><option value="chapter">chapter</option><option value="doc">doc</option>
+            </select>
+            <input id="rc-budget" class="input-control mono" type="number" min="500" max="64000" step="500" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>同文档上限 / 父块去重</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;">
+            <input id="rc-max-chunks" class="input-control mono" type="number" min="0" max="20" />
+            <label class="checkbox-inline"><input id="rc-dedup-parent" type="checkbox" /> dedup_parent</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="rc-reset-btn" type="button" class="btn">恢复默认</button>
+        <button id="rc-cancel-btn" type="button" class="btn">关闭</button>
+        <button id="rc-save-btn" type="button" class="btn btn-primary">保存并全局固定</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

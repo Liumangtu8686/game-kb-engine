@@ -1,0 +1,13 @@
+table_name_pattern: ""
+config_id_pattern: ""
+table_prefixes: []
+pk_columns: []
+numeric_keywords:
+  - "冷却"
+  - "次数"
+  - "消耗"
+db_trigger_keywords: []
+doc_only_keywords:
+  - "机制"
+  - "流程"
+  - "规则"

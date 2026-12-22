@@ -1,0 +1,15 @@
+simulated: true
+width: 2600
+height: 1800
+font_candidates: ['msyh.ttc', 'simhei.ttf', 'NotoSansCJK-Regular.ttc']
+font_sizes: {title: 54, subtitle: 30, body: 31, small: 27}
+colors:
+  background: '#F1F4F8'
+  navy: '#102D50'
+  text: '#19364E'
+  muted: '#536B80'
+  white: '#FFFFFF'
+  border: '#C4D1DD'
+  accent: '#168A9B'
+  warning: '#AC552A'
+watermark: 星域远征 · 模拟研发图 · simulated

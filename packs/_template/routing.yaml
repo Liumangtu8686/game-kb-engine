@@ -1,0 +1,24 @@
+table_name_pattern: ""
+config_id_pattern: ""
+table_prefixes: []
+pk_columns:
+  - "id"
+numeric_keywords:
+  - "价格"
+  - "上限"
+  - "冷却"
+  - "概率"
+  - "限购"
+  - "奖励"
+  - "条件"
+  - "开关"
+db_trigger_keywords:
+  - "线上配置"
+  - "当前数值"
+  - "配置表"
+  - "数据库"
+doc_only_keywords:
+  - "机制"
+  - "流程"
+  - "为什么"
+  - "设计背景"

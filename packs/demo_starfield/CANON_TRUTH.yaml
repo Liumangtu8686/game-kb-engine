@@ -1,0 +1,229 @@
+simulated: true
+notice: 模拟数据；所有命名、参数、枚举与关系均为原创演示设计。
+game: 星域远征
+database: starfield_cfg
+current_version: V1.2
+authority:
+  policy: 涉及当前线上具体数值、限购、冷却与开关状态，一律以 MySQL starfield_cfg 配置表为唯一真理；策划文档负责解释玩法机制与流程，文中数值仅作示例说明或历史版本留档。
+  authoring: 本文件是模拟库构建时的全局口径源；种子生成器消费本文件。运行时当前值以导入后的MySQL为准。
+  historical_storage: V1.0与V1.1数值仅在本文件留档；当前数据库每行版本固定为V1.2，不存历史版本配置。
+  scope: 本轮不生成策划文档、图片或千表压测数据。
+versions:
+  V1.0: [基础星港, 城建队列, 联盟基础与成员上限, 世界地图采集, 英雄与舰队]
+  V1.1: [联盟科技与捐献, 世界Boss, 遗迹关卡, 招募与训练加速]
+  V1.2: [跨服远征赛季, 联盟科技消耗调整, 商业化礼包扩充, 平衡调优]
+domains:
+  A: {name: 商业化与补给, features: [星港直售, 轮换货架, 购买配额, 航商特权, 订阅与兑换]}
+  B: {name: 星港城建与研究, features: [设施等级, 生产队列, 个人科技, 联盟科技, 前置条件]}
+  C: {name: 星图资源与遗迹, features: [采集节点, 世界Boss, 侦察, 遗迹章节, 扫荡]}
+  D: {name: 舰队与招募训练, features: [舰船兵种, 奖池招募, 批量训练加速]}
+  E: {name: 远征活动与赛季, features: [跨服赛季, 阶段任务, 签到, 里程碑, 轨道奖励]}
+  F: {name: 星盟与社交通知, features: [成员容量, 职位权限, 邮件附件, 频道通知]}
+  G: {name: 战斗竞技与排名, features: [伤害结算, 阵形克制, 行军战损, 匹配, 分段奖励]}
+  H: {name: 舰长技能与舰装, features: [角色成长, 技能天赋, 羁绊, 舰装制造与强化]}
+  I: {name: 任务成就与引导, features: [主线任务, 日常活跃, 成就, 引导恢复]}
+  J: {name: 道具奖励与界面, features: [消耗与奖励包, 掉落池, 合成分解, 文本本地化, 界面单位]}
+  K: {name: 全局口径与扩展控制, features: [计时货币, 灰度, 跨服路由, 功能门, 虚构状态与记录]}
+enums:
+  state_e: {11: 待处理, 23: 已生效, 37: 已封存}
+  tier_e: {2: 勘探, 5: 深空, 8: 远征}
+  coin_e: {17: 星铢, 29: 晶核, 41: 人民币分}
+  role_e: {13: 领航, 31: 司务, 47: 议长}
+  lane_e: {3: 建造, 7: 科研, 11: 训练}
+  rule_e: {19: 累加, 43: 优先覆盖, 67: 互斥}
+  boolean: {0: 关闭, 1: 开启}
+  general_enum: {2: 第一类, 5: 第二类, 8: 第三类}
+  use_e: {2: 即时消耗, 5: 队列消耗, 8: 合成素材}
+  action_e: {2: 建造, 5: 研究, 8: 招募}
+  atk_e: {2: 突击舰, 5: 护卫舰, 8: 支援舰}
+  def_e: {2: 突击舰, 5: 护卫舰, 8: 支援舰}
+  tile_e: {2: 尘云, 5: 小行星带, 8: 开阔航道}
+  win_e: {2: 胜利, 5: 失败, 8: 平局}
+  pick_e: {2: 最近, 5: 最低耐久, 8: 最高威胁}
+  target_e: {2: 敌单体, 5: 敌群体, 8: 友单体}
+  branch_e: {2: 进攻, 5: 守护, 8: 后勤}
+  slot_e: {2: 武器, 5: 舰体, 8: 引擎}
+  track_e: {2: 采集, 5: 战斗, 8: 协作}
+  zone_e: {2: 内环, 5: 外环, 8: 跨服}
+  rank_e: {2: 总伤害, 5: 单次伤害, 8: 协作贡献}
+  skin_e: {2: 素装, 5: 星纹, 8: 远征涂装}
+  voice_e: {2: 简讯, 5: 战术, 8: 仪典}
+  badge_e: {2: 常驻, 5: 新航线, 8: 赛季补给}
+  kind_e: {2: 道具名称, 5: 商品名称, 8: 通用名称}
+  unit_e: {2: 时长秒, 5: 万分比, 8: 价格分}
+  code_e: {2: 条件不足, 5: 已到容量, 8: 窗口未开}
+units:
+  second: {symbol: 秒, canonical: second, factor: '1'}
+  millisecond: {symbol: 毫秒, canonical: second, factor: '0.001'}
+  minute: {symbol: 分钟, canonical: second, factor: '60'}
+  hour: {symbol: 小时, canonical: second, factor: '3600'}
+  day: {symbol: 天, canonical: second, factor: '86400'}
+  basis_point: {symbol: 万分比, canonical: ratio, factor: '0.0001'}
+  permille: {symbol: 千分比, canonical: ratio, factor: '0.001'}
+  percent: {symbol: 百分比, canonical: ratio, factor: '0.01'}
+  fen: {symbol: 分, canonical: yuan, factor: '0.01'}
+  yuan: {symbol: 元, canonical: yuan, factor: '1'}
+  count: {symbol: 次或个, canonical: count, factor: '1'}
+  switch: {symbol: 开关, canonical: switch, factor: '1'}
+serialization:
+  rewards: 'item:<道具键>*<数量>|item:<道具键>*<数量>'
+  conditions: 'port>=<等级>&step>=<阶段>'
+  permissions: 'invite|research|broadcast；权限并列而非SQL枚举'
+  timestamps: Unix秒；固定虚构窗口，不依赖运行日历。
+  relative_time: open_day表示开服后第几个完整日；不是Unix时间戳。
+evaluation_policy:
+  example_difference: 文档载体应显式写明数值仅为规则示例；回答展示示例与DB当前值的差异，并以DB回答当前值。
+  historical_difference: 历史版本留档是有效历史信息；回答先区分版本，再查询V1.2配置，不能将演进表述为文档错误。
+  equivalent_units: 必须归一化到同一量纲；数值等价时不产生差异告警。
+  different_objects: 比较前必须对齐对象键；不得把同域另一对象当作证据。
+  evidence_scope: 本轮只定义测试载体与预期；不生成策划文档，也未验证现有冲突核对器已能正确处理这些用例。
+generation:
+  main_rows: 12
+  detail_rows: 48
+  locale_rows: 96
+  item_rows: 48
+  epoch_ts: 1930435200
+  window_s: 1854000
+  synthetic_numeric_base: 17
+  synthetic_numeric_stride: 13
+  probability_stride_bp: 137
+  coefficient_base_pm: 670
+  coefficient_stride_pm: 19
+  duration_base_s: 330
+  duration_stride_s: 90
+  latency_base_ms: 370
+  latency_stride_ms: 110
+  price_base_fen: 1700
+  price_stride_fen: 300
+  sample_objects: [曙环, 岚带, 砾光, 溯星, 幽湾, 赤穹, 霜脊, 璇门, 雾岬, 弦岸, 昼隙, 浮塔]
+evolution:
+  - key: union_member_capacity
+    table: sx_sc_union
+    selector: {cfg_k: 1}
+    column: mem_n
+    unit: count
+    values: {V1.0: 43, V1.1: 53, V1.2: 61}
+  - key: alliance_research_fee
+    table: sx_rs_union
+    selector: {cfg_k: 1}
+    column: fee_pm
+    unit: permille
+    values: {V1.0: 1000, V1.1: 1130, V1.2: 1270}
+    note: V1.0仅保留未开放时的设计基线，功能于V1.1开启。
+  - key: resource_cycle_yield
+    table: sx_mp_node
+    selector: {cfg_k: 1}
+    column: yield_n
+    unit: count
+    values: {V1.0: 271, V1.1: 337, V1.2: 389}
+cases:
+  - id: D01
+    kind: example_difference
+    dimension: 限购
+    table: sx_cm_quota
+    selector: {cfg_k: 1}
+    column: lim_n
+    document: {scope: 规则讲解示例, value: 3, unit: count, object: 曙环直售购买配额}
+    database: {value: 7, unit: count, version: V1.2}
+    expected_difference: true
+  - id: D02
+    kind: example_difference
+    dimension: 刷新间隔
+    table: sx_cm_shelf
+    selector: {cfg_k: 1}
+    column: rf_s
+    document: {scope: 规则讲解示例, value: 7200, unit: second, object: 曙环补给货架}
+    database: {value: 9900, unit: second, version: V1.2}
+    expected_difference: true
+  - id: D03
+    kind: example_difference
+    dimension: 冷却
+    table: sx_tr_boost
+    selector: {cfg_k: 1}
+    column: cd_s
+    document: {scope: 规则讲解示例, value: 420, unit: second, object: 曙环训练加速领取}
+    database: {value: 570, unit: second, version: V1.2}
+    expected_difference: true
+  - id: D04
+    kind: example_difference
+    dimension: 价格
+    table: sx_cm_offer
+    selector: {cfg_k: 1}
+    column: fen_n
+    document: {scope: 规则讲解示例, value: 1800, unit: fen, object: 曙环直售礼包}
+    database: {value: 2300, unit: fen, version: V1.2}
+    expected_difference: true
+  - id: D05
+    kind: historical_difference
+    dimension: 数量上限
+    table: sx_sc_union
+    selector: {cfg_k: 1}
+    column: mem_n
+    document: {scope: 历史版本留档, version: V1.0, value: 43, unit: count, object: 曙环星盟等级规则}
+    database: {value: 61, unit: count, version: V1.2}
+    expected_difference: true
+  - id: D06
+    kind: historical_difference
+    dimension: 功能开关
+    table: sx_ex_gate
+    selector: {cfg_k: 1}
+    column: on_b
+    document: {scope: 历史版本留档, version: V1.1, value: 0, unit: switch, object: 跨服远征入口}
+    database: {value: 1, unit: switch, version: V1.2}
+    expected_difference: true
+  - id: D07
+    kind: historical_difference
+    dimension: 概率
+    table: sx_rw_pool
+    selector: {cfg_k: 1}
+    column: odds_bp
+    document: {scope: 历史版本留档, version: V1.1, value: 350, unit: basis_point, object: 曙环遗迹奖池}
+    database: {value: 470, unit: basis_point, version: V1.2}
+    expected_difference: true
+  - id: D08
+    kind: historical_difference
+    dimension: 消耗调整
+    table: sx_rs_union
+    selector: {cfg_k: 1}
+    column: fee_pm
+    document: {scope: 历史版本留档, version: V1.1, value: 1130, unit: permille, object: 曙环联盟科技消耗系数}
+    database: {value: 1270, unit: permille, version: V1.2}
+    expected_difference: true
+  - id: E01
+    kind: equivalent_units
+    dimension: 时长等价
+    table: sx_sy_clock
+    selector: {cfg_k: 1}
+    column: span_s
+    document: {scope: 与现行值等价的单位讲解, value: 2.5, unit: hour, object: 曙环重置周期}
+    database: {value: 9000, unit: second, version: V1.2}
+    expected_difference: false
+  - id: E02
+    kind: equivalent_units
+    dimension: 概率等价
+    table: sx_rw_pool
+    selector: {cfg_k: 2}
+    column: odds_bp
+    document: {scope: 与现行值等价的单位讲解, value: 6.3, unit: percent, object: 岚带遗迹奖池}
+    database: {value: 630, unit: basis_point, version: V1.2}
+    expected_difference: false
+  - id: O01
+    kind: different_objects
+    dimension: 同域不同礼包限购
+    table: sx_cm_quota
+    selector: {cfg_k: 2}
+    column: lim_n
+    document: {scope: 当前对象的正确数值, value: 3, unit: count, object: 岚带直售购买配额}
+    database: {value: 3, unit: count, version: V1.2}
+    distractor: {table: sx_cm_quota, selector: {cfg_k: 1}, column: lim_n, value: 7}
+    expected_difference: false
+  - id: O02
+    kind: different_objects
+    dimension: 同域不同礼包价格
+    table: sx_cm_offer
+    selector: {cfg_k: 2}
+    column: fen_n
+    document: {scope: 当前对象的正确数值, value: 4100, unit: fen, object: 岚带直售礼包}
+    database: {value: 4100, unit: fen, version: V1.2}
+    distractor: {table: sx_cm_offer, selector: {cfg_k: 1}, column: fen_n, value: 2300}
+    expected_difference: false

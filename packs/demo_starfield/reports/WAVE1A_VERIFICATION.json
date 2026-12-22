@@ -1,0 +1,619 @@
+{
+  "simulated": true,
+  "wave": "1A",
+  "status": "passed",
+  "document_count": 24,
+  "domain_counts": {
+    "A": 10,
+    "B": 8,
+    "C": 6
+  },
+  "version_counts": {
+    "V1.0": 14,
+    "V1.2": 5,
+    "V1.1": 5
+  },
+  "type_counts": {
+    "玩法/交互": 7,
+    "规则": 7,
+    "配置说明": 6,
+    "FAQ": 1,
+    "版本变更": 3
+  },
+  "average_body_chars": 7033.67,
+  "minimum_body_chars": 6142,
+  "documents_with_tables": 24,
+  "illustrated_documents": 24,
+  "image_references": 30,
+  "pending_wave": [
+    "SF_E01"
+  ],
+  "documents": [
+    {
+      "doc_id": "SF_A01",
+      "title": "星港补给包",
+      "domain": "A",
+      "version": "V1.0",
+      "doc_type": "玩法/交互",
+      "body_chars": 8549,
+      "headings": 29,
+      "max_depth": 5,
+      "image_count": 2,
+      "path": "a/SF_A01.md"
+    },
+    {
+      "doc_id": "SF_A02",
+      "title": "商会货架",
+      "domain": "A",
+      "version": "V1.0",
+      "doc_type": "玩法/交互",
+      "body_chars": 7904,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 2,
+      "path": "a/SF_A02.md"
+    },
+    {
+      "doc_id": "SF_A03",
+      "title": "购买与发奖",
+      "domain": "A",
+      "version": "V1.0",
+      "doc_type": "规则",
+      "body_chars": 8793,
+      "headings": 29,
+      "max_depth": 5,
+      "image_count": 2,
+      "path": "a/SF_A03.md"
+    },
+    {
+      "doc_id": "SF_A04",
+      "title": "周期特权",
+      "domain": "A",
+      "version": "V1.0",
+      "doc_type": "规则",
+      "body_chars": 6772,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 2,
+      "path": "a/SF_A04.md"
+    },
+    {
+      "doc_id": "SF_A05",
+      "title": "商品配置",
+      "domain": "A",
+      "version": "V1.2",
+      "doc_type": "配置说明",
+      "body_chars": 8105,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 2,
+      "path": "a/SF_A05.md"
+    },
+    {
+      "doc_id": "SF_A06",
+      "title": "定价口径",
+      "domain": "A",
+      "version": "V1.0",
+      "doc_type": "规则",
+      "body_chars": 8185,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 2,
+      "path": "a/SF_A06.md"
+    },
+    {
+      "doc_id": "SF_A07",
+      "title": "限购FAQ",
+      "domain": "A",
+      "version": "V1.2",
+      "doc_type": "FAQ",
+      "body_chars": 7733,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "a/SF_A07.md"
+    },
+    {
+      "doc_id": "SF_A08",
+      "title": "失败补发",
+      "domain": "A",
+      "version": "V1.0",
+      "doc_type": "玩法/交互",
+      "body_chars": 7581,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "a/SF_A08.md"
+    },
+    {
+      "doc_id": "SF_A09",
+      "title": "V1.1变更",
+      "domain": "A",
+      "version": "V1.1",
+      "doc_type": "版本变更",
+      "body_chars": 7588,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "a/SF_A09.md"
+    },
+    {
+      "doc_id": "SF_A10",
+      "title": "V1.2变更",
+      "domain": "A",
+      "version": "V1.2",
+      "doc_type": "版本变更",
+      "body_chars": 7341,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "a/SF_A10.md"
+    },
+    {
+      "doc_id": "SF_B01",
+      "title": "轨道基地",
+      "domain": "B",
+      "version": "V1.0",
+      "doc_type": "玩法/交互",
+      "body_chars": 6151,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "b/SF_B01.md"
+    },
+    {
+      "doc_id": "SF_B02",
+      "title": "设施升级",
+      "domain": "B",
+      "version": "V1.0",
+      "doc_type": "规则",
+      "body_chars": 6321,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "b/SF_B02.md"
+    },
+    {
+      "doc_id": "SF_B03",
+      "title": "状态表现",
+      "domain": "B",
+      "version": "V1.0",
+      "doc_type": "玩法/交互",
+      "body_chars": 6157,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "b/SF_B03.md"
+    },
+    {
+      "doc_id": "SF_B04",
+      "title": "研究树",
+      "domain": "B",
+      "version": "V1.1",
+      "doc_type": "玩法/交互",
+      "body_chars": 6400,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "b/SF_B04.md"
+    },
+    {
+      "doc_id": "SF_B05",
+      "title": "前置条件",
+      "domain": "B",
+      "version": "V1.0",
+      "doc_type": "规则",
+      "body_chars": 6425,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "b/SF_B05.md"
+    },
+    {
+      "doc_id": "SF_B06",
+      "title": "队列互斥",
+      "domain": "B",
+      "version": "V1.0",
+      "doc_type": "规则",
+      "body_chars": 6237,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "b/SF_B06.md"
+    },
+    {
+      "doc_id": "SF_B07",
+      "title": "建筑科技配置",
+      "domain": "B",
+      "version": "V1.1",
+      "doc_type": "配置说明",
+      "body_chars": 6521,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "b/SF_B07.md"
+    },
+    {
+      "doc_id": "SF_B08",
+      "title": "版本变更",
+      "domain": "B",
+      "version": "V1.2",
+      "doc_type": "版本变更",
+      "body_chars": 6235,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "b/SF_B08.md"
+    },
+    {
+      "doc_id": "SF_C01",
+      "title": "星图探索",
+      "domain": "C",
+      "version": "V1.0",
+      "doc_type": "玩法/交互",
+      "body_chars": 6223,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "c/SF_C01.md"
+    },
+    {
+      "doc_id": "SF_C02",
+      "title": "矿带采集",
+      "domain": "C",
+      "version": "V1.0",
+      "doc_type": "规则",
+      "body_chars": 6367,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "c/SF_C02.md"
+    },
+    {
+      "doc_id": "SF_C03",
+      "title": "遗迹关卡",
+      "domain": "C",
+      "version": "V1.1",
+      "doc_type": "配置说明",
+      "body_chars": 6706,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "c/SF_C03.md"
+    },
+    {
+      "doc_id": "SF_C04",
+      "title": "资源保护",
+      "domain": "C",
+      "version": "V1.0",
+      "doc_type": "配置说明",
+      "body_chars": 6142,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "c/SF_C04.md"
+    },
+    {
+      "doc_id": "SF_C05",
+      "title": "跨区交互",
+      "domain": "C",
+      "version": "V1.2",
+      "doc_type": "配置说明",
+      "body_chars": 6263,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "c/SF_C05.md"
+    },
+    {
+      "doc_id": "SF_C06",
+      "title": "世界事件配置",
+      "domain": "C",
+      "version": "V1.1",
+      "doc_type": "配置说明",
+      "body_chars": 8109,
+      "headings": 28,
+      "max_depth": 5,
+      "image_count": 1,
+      "path": "c/SF_C06.md"
+    }
+  ],
+  "carrier_checks": [
+    {
+      "doc_id": "SF_A01",
+      "carrier": "D04",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_A02",
+      "carrier": "D02",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_A03",
+      "carrier": "D01",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_A06",
+      "carrier": "D04",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_A06",
+      "carrier": "O02",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_A07",
+      "carrier": "D01",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_A07",
+      "carrier": "O01",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_B04",
+      "carrier": "D08",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_B07",
+      "carrier": "D08",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_B08",
+      "carrier": "D08",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_C02",
+      "carrier": "resource_cycle_yield",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_C03",
+      "carrier": "D07",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_C03",
+      "carrier": "E02",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_C06",
+      "carrier": "D07",
+      "passed": true
+    },
+    {
+      "doc_id": "SF_C06",
+      "carrier": "E02",
+      "passed": true
+    }
+  ],
+  "images": [
+    {
+      "file": "SF_A01_ui.png",
+      "type": "UI线框",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A01_sequence.png",
+      "type": "交互时序",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A02_ui.png",
+      "type": "UI线框",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A02_relation.png",
+      "type": "数据表关系",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A03_sequence.png",
+      "type": "交互时序",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A03_state.png",
+      "type": "状态机",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A04_state.png",
+      "type": "状态机",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A04_ui.png",
+      "type": "UI线框",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A05_relation.png",
+      "type": "数据表关系",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A05_relation_version.png",
+      "type": "版本演进",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A06_relation.png",
+      "type": "数据表关系",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A06_sequence.png",
+      "type": "交互时序",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A07_ui.png",
+      "type": "UI线框",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A08_sequence.png",
+      "type": "交互时序",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A09_relation_version.png",
+      "type": "版本演进",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_A10_relation_version.png",
+      "type": "版本演进",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_B01_ui.png",
+      "type": "UI线框",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_B02_state.png",
+      "type": "状态机",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_B03_state.png",
+      "type": "状态机",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_B04_ui.png",
+      "type": "UI线框",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_B05_relation.png",
+      "type": "数据表关系",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_B06_sequence.png",
+      "type": "交互时序",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_B07_relation.png",
+      "type": "数据表关系",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_B08_relation_version.png",
+      "type": "版本演进",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_C01_ui.png",
+      "type": "UI线框",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_C02_state.png",
+      "type": "状态机",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_C03_sequence.png",
+      "type": "交互时序",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_C04_state.png",
+      "type": "状态机",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_C05_sequence.png",
+      "type": "交互时序",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    },
+    {
+      "file": "SF_C06_relation.png",
+      "type": "数据表关系",
+      "width": 2600,
+      "height": 1800,
+      "passed": true
+    }
+  ],
+  "unique_png_count": 30,
+  "diagram_types": {
+    "UI线框": 7,
+    "交互时序": 7,
+    "数据表关系/版本演进": 10,
+    "状态机": 6
+  },
+  "max_file_lines": 619,
+  "max_function_lines": 52
+}

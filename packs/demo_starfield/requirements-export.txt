@@ -1,0 +1,2 @@
+-r requirements-docs.txt
+Markdown>=3,<4

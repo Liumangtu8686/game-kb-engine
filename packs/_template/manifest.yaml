@@ -1,0 +1,8 @@
+project_id: template_game
+display_name: "新游戏知识库模板"
+pack_version: "0.1.0"
+schema_version: "1.0"
+environment: "dev"
+db_enabled: false
+data_version: "V1.0"
+description: "可复用的游戏知识库 Project Pack 最小骨架，接入新游戏时复制本目录并按需修改。"

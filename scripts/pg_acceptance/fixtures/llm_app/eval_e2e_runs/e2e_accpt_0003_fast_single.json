@@ -1,0 +1,79 @@
+{
+  "run_id": "e2e_accpt_0003_fast_single",
+  "status": "completed",
+  "created_at": "2026-12-01T16:40:00Z",
+  "updated_at": "2026-12-01T16:50:00Z",
+  "mode": "fast",
+  "llm_config_safe": {
+    "provider": "openai",
+    "model": "gpt-4o-mini"
+  },
+  "judge_config_safe": null,
+  "summary": {
+    "total_items": 1,
+    "completed_items": 1,
+    "error_count": 0,
+    "hard_refusal_accuracy": 0.0,
+    "semantic_refusal_accuracy": 0.0,
+    "overall_refusal_accuracy": 0.0,
+    "false_refusal_rate": 0.0,
+    "citation_compliance_rate": 0.0,
+    "citation_hallucination_rate": 0.0,
+    "avg_faithfulness": null,
+    "avg_coverage": null,
+    "avg_retrieval_ms": 0.0,
+    "avg_ttft_ms": 0.0,
+    "avg_total_ms": 0.0,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "buckets": []
+  },
+  "items": [
+    {
+      "id": "eval_item_006",
+      "category": "tbd_and_unanswerable",
+      "difficulty": "medium",
+      "question": "验收评测题 6",
+      "is_unanswerable": false,
+      "expected_behavior": "answer",
+      "answer": "验收评测回答 6 [1]",
+      "refusal_stage": "none",
+      "predicted_refused": false,
+      "refusal_correct": true,
+      "citation_valid_rate": 1.0,
+      "invalid_citations": [],
+      "has_citations": true,
+      "top1_score": 0.8,
+      "retrieval_ms": 96,
+      "ttft_ms": 256,
+      "total_ms": 960,
+      "usage": {
+        "prompt_tokens": 106,
+        "completion_tokens": 26,
+        "total_tokens": 132
+      },
+      "judge_faithfulness": 0.9,
+      "judge_coverage": 0.85,
+      "judge_reason": "",
+      "error": "",
+      "chunks": [
+        {
+          "index": 1,
+          "doc_id": "fixture_doc.md",
+          "doc_hash": "",
+          "parent_id": "",
+          "heading_path": "",
+          "score": 0.8,
+          "expanded_text": "",
+          "debug_scores": {
+            "dense": 0.0,
+            "bm25": 0.0,
+            "rrf": 0.0,
+            "rerank": null
+          }
+        }
+      ],
+      "golden_hits": []
+    }
+  ]
+}

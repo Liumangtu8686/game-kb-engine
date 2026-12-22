@@ -1,0 +1,251 @@
+simulated: true
+budget:
+  documents: 24
+  domains: {A: 10, B: 8, C: 6}
+  versions: {V1.0: 14, V1.1: 5, V1.2: 5}
+  types: {规则: 7, 玩法/交互: 7, 配置说明: 6, FAQ: 1, 版本变更: 3}
+  min_average_chars: 3400
+  min_headings: 15
+  min_images: 30
+  min_illustrated_docs: 12
+documents:
+  - id: SF_A01
+    title: 星港补给包
+    domain: A
+    version: V1.0
+    type: 玩法/交互
+    focus: 礼包预览与购买确认
+    tables: [sx_cm_offer, sx_rw_bundle, sx_rw_line, sx_it_core, sx_txt_locale]
+    related: [SF_A03, SF_A06]
+    diagrams: [ui, sequence]
+    carriers: [D04]
+  - id: SF_A02
+    title: 商会货架
+    domain: A
+    version: V1.0
+    type: 玩法/交互
+    focus: 货架轮换与可见商品选择
+    tables: [sx_cm_shelf, sx_cm_offer, sx_cm_quota, sx_txt_locale]
+    related: [SF_A01, SF_A07]
+    diagrams: [ui, relation]
+    carriers: [D02]
+  - id: SF_A03
+    title: 购买与发奖
+    domain: A
+    version: V1.0
+    type: 规则
+    focus: 限购校验与奖励投递一致性
+    tables: [sx_cm_quota, sx_cm_offer, sx_rw_bundle, sx_rw_line, sx_sc_mail]
+    related: [SF_A01, SF_A08]
+    diagrams: [sequence, state]
+    carriers: [D01]
+  - id: SF_A04
+    title: 周期特权
+    domain: A
+    version: V1.0
+    type: 规则
+    focus: 订阅与航商特权的有效周期
+    tables: [sx_cm_sub, sx_cm_vip, sx_cm_vipfx, sx_sk_effect]
+    related: [SF_A03, SF_A10]
+    diagrams: [state, ui]
+    carriers: []
+  - id: SF_A05
+    title: 商品配置
+    domain: A
+    version: V1.2
+    type: 配置说明
+    focus: 同系商品选表与前置条件
+    tables: [sx_cm_offer, sx_cm_chain, sx_cm_intro, sx_cm_coupon]
+    related: [SF_A02, SF_A10]
+    diagrams: [relation, relation_version]
+    carriers: []
+  - id: SF_A06
+    title: 定价口径
+    domain: A
+    version: V1.0
+    type: 规则
+    focus: 价格单位与对象键核对
+    tables: [sx_cm_offer, sx_cm_coupon, sx_sy_coin, sx_ui_hint]
+    related: [SF_A01, SF_A07]
+    diagrams: [relation, sequence]
+    carriers: [D04, O02]
+  - id: SF_A07
+    title: 限购FAQ
+    domain: A
+    version: V1.2
+    type: FAQ
+    focus: 同域不同商品限购辨析
+    tables: [sx_cm_quota, sx_cm_offer, sx_cm_bartr, sx_cm_shelf]
+    related: [SF_A03, SF_A06]
+    diagrams: [ui]
+    carriers: [D01, O01]
+  - id: SF_A08
+    title: 失败补发
+    domain: A
+    version: V1.0
+    type: 玩法/交互
+    focus: 超时恢复与补发状态展示
+    tables: [sx_cm_refund, sx_cm_offer, sx_sc_mail, sx_rw_bundle]
+    related: [SF_A03, SF_A04]
+    diagrams: [sequence]
+    carriers: []
+  - id: SF_A09
+    title: V1.1变更
+    domain: A
+    version: V1.1
+    type: 版本变更
+    focus: 新玩法对商业化入口的影响
+    tables: [sx_cm_offer, sx_cm_shelf, sx_cm_chain, sx_tr_recruit]
+    related: [SF_A05, SF_B04, SF_C03]
+    diagrams: [relation_version]
+    carriers: []
+  - id: SF_A10
+    title: V1.2变更
+    domain: A
+    version: V1.2
+    type: 版本变更
+    focus: 赛季付费入口与平衡调整
+    tables: [sx_cm_pass, sx_cm_offer, sx_cm_quota, sx_ev_season]
+    related: [SF_A05, SF_A09]
+    diagrams: [relation_version]
+    carriers: []
+  - id: SF_B01
+    title: 轨道基地
+    domain: B
+    version: V1.0
+    type: 玩法/交互
+    focus: 地块占用与设施入口
+    tables: [sx_ct_site, sx_ct_level, sx_ct_output, sx_txt_locale]
+    related: [SF_B02, SF_B03]
+    diagrams: [ui]
+    carriers: []
+  - id: SF_B02
+    title: 设施升级
+    domain: B
+    version: V1.0
+    type: 规则
+    focus: 升级成本与完成结算
+    tables: [sx_ct_level, sx_ct_site, sx_ct_prereq, sx_it_cost]
+    related: [SF_B01, SF_B05, SF_B06]
+    diagrams: [state]
+    carriers: []
+  - id: SF_B03
+    title: 状态表现
+    domain: B
+    version: V1.0
+    type: 玩法/交互
+    focus: 建筑忙闲与受损视觉反馈
+    tables: [sx_ct_site, sx_ct_repair, sx_ct_lane, sx_ui_slot]
+    related: [SF_B01, SF_B06]
+    diagrams: [state]
+    carriers: []
+  - id: SF_B04
+    title: 研究树
+    domain: B
+    version: V1.1
+    type: 玩法/交互
+    focus: 个人研究与联盟科研分流
+    tables: [sx_rs_person, sx_rs_union, sx_rs_level, sx_sk_effect]
+    related: [SF_B05, SF_B07]
+    diagrams: [ui]
+    carriers: [D08]
+  - id: SF_B05
+    title: 前置条件
+    domain: B
+    version: V1.0
+    type: 规则
+    focus: 升级依赖链与循环阻断
+    tables: [sx_ct_prereq, sx_ct_site, sx_ct_level, sx_rs_person]
+    related: [SF_B02, SF_B04]
+    diagrams: [relation]
+    carriers: []
+  - id: SF_B06
+    title: 队列互斥
+    domain: B
+    version: V1.0
+    type: 规则
+    focus: 建造科研训练的资源占用仲裁
+    tables: [sx_ct_lane, sx_ct_level, sx_it_speed, sx_sy_stack]
+    related: [SF_B02, SF_B03]
+    diagrams: [sequence]
+    carriers: []
+  - id: SF_B07
+    title: 建筑科技配置
+    domain: B
+    version: V1.1
+    type: 配置说明
+    focus: 成长复合主键与消耗系数
+    tables: [sx_ct_level, sx_ct_output, sx_rs_union, sx_rs_level]
+    related: [SF_B04, SF_B08]
+    diagrams: [relation]
+    carriers: [D08]
+  - id: SF_B08
+    title: 版本变更
+    domain: B
+    version: V1.2
+    type: 版本变更
+    focus: 科研消耗演进与兼容回放
+    tables: [sx_rs_union, sx_rs_person, sx_rs_level, sx_ct_lane]
+    related: [SF_B04, SF_B07]
+    diagrams: [relation_version]
+    carriers: [D08]
+  - id: SF_C01
+    title: 星图探索
+    domain: C
+    version: V1.0
+    type: 玩法/交互
+    focus: 星区发现与侦察信息刷新
+    tables: [sx_mp_sector, sx_mp_probe, sx_mp_weather, sx_txt_locale]
+    related: [SF_C02, SF_C05]
+    diagrams: [ui]
+    carriers: []
+  - id: SF_C02
+    title: 矿带采集
+    domain: C
+    version: V1.0
+    type: 规则
+    focus: 产量周期与舰队负载结算
+    tables: [sx_mp_node, sx_mp_gather, sx_ct_output, sx_it_core]
+    related: [SF_C01, SF_C04]
+    diagrams: [state]
+    carriers: [resource_cycle_yield]
+  - id: SF_C03
+    title: 遗迹关卡
+    domain: C
+    version: V1.1
+    type: 配置说明
+    focus: 关卡奖池与概率量纲核对
+    tables: [sx_dg_relic, sx_dg_wave, sx_rw_pool, sx_rw_weight]
+    related: [SF_C06, SF_C01]
+    diagrams: [sequence]
+    carriers: [D07, E02]
+  - id: SF_C04
+    title: 资源保护
+    domain: C
+    version: V1.0
+    type: 配置说明
+    focus: 节点容量与采集中断保护
+    tables: [sx_mp_node, sx_mp_gather, sx_bt_march, sx_sy_cap]
+    related: [SF_C02, SF_C05]
+    diagrams: [state]
+    carriers: []
+  - id: SF_C05
+    title: 跨区交互
+    domain: C
+    version: V1.2
+    type: 配置说明
+    focus: 跨服路由与星区权限边界
+    tables: [sx_mp_sector, sx_ex_route, sx_ex_gate, sx_sy_move]
+    related: [SF_C01, SF_C04, {doc_id: SF_E01, status: pending_wave}]
+    diagrams: [sequence]
+    carriers: []
+  - id: SF_C06
+    title: 世界事件配置
+    domain: C
+    version: V1.1
+    type: 配置说明
+    focus: 首领窗口与参与奖励结算
+    tables: [sx_mp_boss, sx_mp_npc, sx_rw_pool, sx_sc_mail]
+    related: [SF_C03, SF_C05]
+    diagrams: [relation]
+    carriers: [D07, E02]

@@ -1,0 +1,158 @@
+{
+  "run_id": "e2e_accpt_0001_fast_completed",
+  "status": "completed",
+  "created_at": "2026-12-01T13:20:00Z",
+  "updated_at": "2026-12-01T14:20:00Z",
+  "mode": "fast",
+  "llm_config_safe": {
+    "provider": "deepseek",
+    "model": "deepseek-chat"
+  },
+  "judge_config_safe": {
+    "provider": "openai",
+    "model": "gpt-4o-mini"
+  },
+  "summary": {
+    "total_items": 3,
+    "completed_items": 3,
+    "error_count": 0,
+    "hard_refusal_accuracy": 1.0,
+    "semantic_refusal_accuracy": 0.0,
+    "overall_refusal_accuracy": 1.0,
+    "false_refusal_rate": 0.0,
+    "citation_compliance_rate": 1.0,
+    "citation_hallucination_rate": 0.0,
+    "avg_faithfulness": 0.9,
+    "avg_coverage": 0.85,
+    "avg_retrieval_ms": 92.0,
+    "avg_ttft_ms": 252.0,
+    "avg_total_ms": 920.0,
+    "total_prompt_tokens": 306,
+    "total_completion_tokens": 66,
+    "buckets": []
+  },
+  "items": [
+    {
+      "id": "eval_item_001",
+      "category": "cross_doc_conflict",
+      "difficulty": "medium",
+      "question": "验收评测题 1",
+      "is_unanswerable": false,
+      "expected_behavior": "answer",
+      "answer": "验收评测回答 1 [1]",
+      "refusal_stage": "none",
+      "predicted_refused": false,
+      "refusal_correct": true,
+      "citation_valid_rate": 1.0,
+      "invalid_citations": [],
+      "has_citations": true,
+      "top1_score": 0.8,
+      "retrieval_ms": 91,
+      "ttft_ms": 251,
+      "total_ms": 910,
+      "usage": {
+        "prompt_tokens": 101,
+        "completion_tokens": 21,
+        "total_tokens": 122
+      },
+      "judge_faithfulness": 0.9,
+      "judge_coverage": 0.85,
+      "judge_reason": "",
+      "error": "",
+      "chunks": [
+        {
+          "index": 1,
+          "doc_id": "fixture_doc.md",
+          "doc_hash": "",
+          "parent_id": "",
+          "heading_path": "",
+          "score": 0.8,
+          "expanded_text": "",
+          "debug_scores": {
+            "dense": 0.0,
+            "bm25": 0.0,
+            "rrf": 0.0,
+            "rerank": null
+          }
+        }
+      ],
+      "golden_hits": []
+    },
+    {
+      "id": "eval_item_002",
+      "category": "tbd_and_unanswerable",
+      "difficulty": "medium",
+      "question": "验收评测题 2",
+      "is_unanswerable": false,
+      "expected_behavior": "refuse",
+      "answer": "",
+      "refusal_stage": "retrieval",
+      "predicted_refused": true,
+      "refusal_correct": true,
+      "citation_valid_rate": 1.0,
+      "invalid_citations": [],
+      "has_citations": false,
+      "top1_score": 0.5,
+      "retrieval_ms": 92,
+      "ttft_ms": 252,
+      "total_ms": 920,
+      "usage": {
+        "prompt_tokens": 102,
+        "completion_tokens": 22,
+        "total_tokens": 124
+      },
+      "judge_faithfulness": null,
+      "judge_coverage": null,
+      "judge_reason": "",
+      "error": "",
+      "chunks": [],
+      "golden_hits": []
+    },
+    {
+      "id": "eval_item_003",
+      "category": "cross_doc_conflict",
+      "difficulty": "medium",
+      "question": "验收评测题 3",
+      "is_unanswerable": false,
+      "expected_behavior": "point_out_conflict",
+      "answer": "验收评测回答 3 [1]",
+      "refusal_stage": "none",
+      "predicted_refused": false,
+      "refusal_correct": true,
+      "citation_valid_rate": 1.0,
+      "invalid_citations": [],
+      "has_citations": true,
+      "top1_score": 0.8,
+      "retrieval_ms": 93,
+      "ttft_ms": 253,
+      "total_ms": 930,
+      "usage": {
+        "prompt_tokens": 103,
+        "completion_tokens": 23,
+        "total_tokens": 126
+      },
+      "judge_faithfulness": 0.9,
+      "judge_coverage": 0.85,
+      "judge_reason": "",
+      "error": "",
+      "chunks": [
+        {
+          "index": 1,
+          "doc_id": "fixture_doc.md",
+          "doc_hash": "",
+          "parent_id": "",
+          "heading_path": "",
+          "score": 0.8,
+          "expanded_text": "",
+          "debug_scores": {
+            "dense": 0.0,
+            "bm25": 0.0,
+            "rrf": 0.0,
+            "rerank": null
+          }
+        }
+      ],
+      "golden_hits": []
+    }
+  ]
+}

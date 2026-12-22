@@ -1,0 +1,26 @@
+# Multi-MCP Registry Configuration (doc-rag-workbench)
+# doc_mcp 与 db_mcp 均通过只读 Streamable HTTP MCP 注册，数据库边界由 db_mcp 环境变量强制执行。
+servers:
+  - name: doc_mcp
+    domain: doc
+    transport: streamable_http
+    url: http://127.0.0.1:8790/mcp
+    enabled: true
+    timeout_sec: 30.0
+    description: "只读知识库文档检索与黄金错题本服务"
+
+  - name: db_mcp
+    domain: db
+    transport: streamable_http
+    url: http://127.0.0.1:8791/mcp
+    enabled: true
+    timeout_sec: 30.0
+    description: "只读业务数据库与结构化表元数据只读检索"
+
+  # - name: code_mcp
+  #   domain: code
+  #   transport: streamable_http
+  #   url: http://127.0.0.1:8792/mcp
+  #   enabled: false
+  #   timeout_sec: 30.0
+  #   description: "Phase 3: 代码仓库符号与接口定义只读检索"

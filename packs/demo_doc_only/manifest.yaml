@@ -1,0 +1,8 @@
+project_id: demo_doc_only
+display_name: "纯文档知识库演示包（无数据库）"
+pack_version: "1.0.0"
+schema_version: "1.0"
+environment: "demo"
+db_enabled: false
+data_version: "V1.0"
+description: "无 MySQL / db_mcp 的纯策划文档 Project Pack，用于验证纯文档模式零改造接入。"

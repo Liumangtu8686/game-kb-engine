@@ -1,0 +1,72 @@
+"""文档清洗与切块审核工作台子包（零跨包导入 ingestion / rag_core）。"""
+from __future__ import annotations
+
+from apps.workbench.ingestion_workbench.pg_draft_store import (
+    BaseDraftWorkbenchStore,
+    LocalDraftWorkbenchStore,
+    PostgresDraftWorkbenchStore,
+)
+from apps.workbench.ingestion_workbench.preview_chunker import (
+    apply_heading_directives,
+    apply_image_patches_to_markdown,
+    compute_content_hash,
+    extract_frontmatter,
+    preview_chunk_markdown,
+    upsert_frontmatter,
+)
+from apps.workbench.ingestion_workbench.schemas import (
+    ApproveDraftRequest,
+    ChildChunkPreview,
+    ChunkAnnotationInput,
+    ChunkAnnotationRecord,
+    ChunkTreePreview,
+    DeleteDocResponse,
+    DraftDetail,
+    DraftListResponse,
+    DraftSummary,
+    DraftUploadResponse,
+    ImagePatchItem,
+    IngestionRunItem,
+    IngestionRunListResponse,
+    KBStateSummary,
+    OnlineDocListResponse,
+    OnlineDocSummary,
+    ParentChunkPreview,
+    PreviewChunksRequest,
+    RejectDraftRequest,
+    TriggerScanResponse,
+)
+from apps.workbench.ingestion_workbench.service import IngestionWorkbenchService
+
+__all__ = [
+    "ApproveDraftRequest",
+    "BaseDraftWorkbenchStore",
+    "ChildChunkPreview",
+    "ChunkAnnotationInput",
+    "ChunkAnnotationRecord",
+    "ChunkTreePreview",
+    "DeleteDocResponse",
+    "DraftDetail",
+    "DraftListResponse",
+    "DraftSummary",
+    "DraftUploadResponse",
+    "ImagePatchItem",
+    "IngestionRunItem",
+    "IngestionRunListResponse",
+    "IngestionWorkbenchService",
+    "KBStateSummary",
+    "LocalDraftWorkbenchStore",
+    "OnlineDocListResponse",
+    "OnlineDocSummary",
+    "ParentChunkPreview",
+    "PostgresDraftWorkbenchStore",
+    "PreviewChunksRequest",
+    "RejectDraftRequest",
+    "TriggerScanResponse",
+    "apply_heading_directives",
+    "apply_image_patches_to_markdown",
+    "compute_content_hash",
+    "extract_frontmatter",
+    "preview_chunk_markdown",
+    "upsert_frontmatter",
+]

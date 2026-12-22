@@ -1,0 +1,28 @@
+game_name: "云岚秘境"
+genre: "rpg"
+language: "zh-CN"
+currencies:
+  - "灵石"
+  - "仙玉"
+unit_conventions:
+  second:
+    symbol: "秒"
+    canonical: "second"
+    factor: 1.0
+  minute:
+    symbol: "分钟"
+    canonical: "second"
+    factor: 60.0
+  hour:
+    symbol: "小时"
+    canonical: "second"
+    factor: 3600.0
+doc_source_dir: "docs"
+eval_dataset_path: ""
+table_manifest_path: ""
+prompt_context: "你是《云岚秘境》策划文档知识库助手。当前项目未接入配置数据库，仅基于策划文档回答问题。"
+anaphora_markers:
+  - "它"
+  - "这个"
+  - "该系统"
+  - "该秘境"

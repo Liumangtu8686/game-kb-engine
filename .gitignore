@@ -1,0 +1,64 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Local business documents, staging & generated previews
+data/
+.cleaning_staging/
+chunks_preview.md
+preview.md
+
+# Vector indices, derived metadata, runtime stores & local databases
+chroma_db/
+chroma_indices/
+parents.json
+index_manifest.json
+docs_meta.json
+ingest_history.json
+data_store/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+
+# Real eval datasets, raw eval reports & temp/backup files
+eval_dataset.jsonl
+eval_dataset.jsonl.bak
+eval_runs/
+llm_app/eval_e2e_runs/
+apps/workbench/eval_e2e_runs/
+var/*
+!var/.gitkeep
+packs/*/.work/
+packs/*/exports/
+packs/demo_starfield/scripts/prepare_supply_game_doc.py
+packs/demo_starfield/scripts/verify_supply_delivery.py
+*.bak
+*.tmp
+
+# Logs, virtualenvs, Python & test caches
+*.log
+logs/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local IDE, OS & personal agent memory
+.workbuddy/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Internal docs & agent rules (local only)
+docs/
+.agents/

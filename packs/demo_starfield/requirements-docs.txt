@@ -1,0 +1,3 @@
+# simulated: true — Wave 1A；可使用本机已有Pillow的系统Python。
+Pillow>=10,<13
+PyYAML>=6,<7

@@ -1,0 +1,37 @@
+game_name: "示例游戏"
+genre: "generic"
+language: "zh-CN"
+currencies:
+  - "金币"
+  - "钻石"
+unit_conventions:
+  second:
+    symbol: "秒"
+    canonical: "second"
+    factor: 1.0
+  minute:
+    symbol: "分钟"
+    canonical: "second"
+    factor: 60.0
+  hour:
+    symbol: "小时"
+    canonical: "second"
+    factor: 3600.0
+  day:
+    symbol: "天"
+    canonical: "second"
+    factor: 86400.0
+  percent:
+    symbol: "%"
+    canonical: "ratio"
+    factor: 0.01
+doc_source_dir: "docs"
+eval_dataset_path: ""
+table_manifest_path: ""
+prompt_context: "你是游戏产品策划与配置知识库助手，回答必须严格基于已检索到的文档片段与（若已启用）只读数据库证据。"
+anaphora_markers:
+  - "它"
+  - "这个"
+  - "该系统"
+  - "该功能"
+  - "上面那个"

@@ -1,0 +1,159 @@
+{
+  "simulated": true,
+  "status": "passed",
+  "mode": "static_mysql_ast_and_in_memory_sqlite",
+  "table_count": 100,
+  "column_count": 894,
+  "width_distribution": {
+    "6": 1,
+    "8": 88,
+    "9": 7,
+    "24": 1,
+    "26": 1,
+    "28": 1,
+    "43": 1
+  },
+  "max_columns": 43,
+  "wide_21_40": 3,
+  "composite_pk_tables": 12,
+  "seed_rows": 1752,
+  "column_types": {
+    "BIGINT": 322,
+    "VARCHAR(8)": 100,
+    "TINYINT": 130,
+    "INT": 318,
+    "VARCHAR(64)": 2,
+    "VARCHAR(240)": 16,
+    "TEXT": 3,
+    "VARCHAR(160)": 2,
+    "VARCHAR(12)": 1
+  },
+  "category_counts": {
+    "商业化/礼包与商城": 12,
+    "道具与奖励": 9,
+    "城建与生产队列": 6,
+    "科技与研究": 3,
+    "战斗与结算": 9,
+    "角色与技能成长": 9,
+    "军队与招募训练": 3,
+    "竞技与排行榜": 3,
+    "装备与制造": 3,
+    "地图与资源采集": 7,
+    "活动与赛季": 6,
+    "任务与新手引导": 4,
+    "副本与关卡": 4,
+    "邮件与社交通知": 4,
+    "通用系统参数": 8,
+    "专用扩展控制表": 3,
+    "本地化与界面表现": 3,
+    "账号与玩家状态": 2,
+    "运行记录与统计": 2
+  },
+  "explicit_foreign_keys": 0,
+  "native_json_columns": 0,
+  "logical_relation_count": 224,
+  "truth_cases": [
+    {
+      "id": "D01",
+      "dimension": "限购",
+      "db_value": 7,
+      "expected_difference": true,
+      "passed": true
+    },
+    {
+      "id": "D02",
+      "dimension": "刷新间隔",
+      "db_value": 9900,
+      "expected_difference": true,
+      "passed": true
+    },
+    {
+      "id": "D03",
+      "dimension": "冷却",
+      "db_value": 570,
+      "expected_difference": true,
+      "passed": true
+    },
+    {
+      "id": "D04",
+      "dimension": "价格",
+      "db_value": 2300,
+      "expected_difference": true,
+      "passed": true
+    },
+    {
+      "id": "D05",
+      "dimension": "数量上限",
+      "db_value": 61,
+      "expected_difference": true,
+      "passed": true
+    },
+    {
+      "id": "D06",
+      "dimension": "功能开关",
+      "db_value": 1,
+      "expected_difference": true,
+      "passed": true
+    },
+    {
+      "id": "D07",
+      "dimension": "概率",
+      "db_value": 470,
+      "expected_difference": true,
+      "passed": true
+    },
+    {
+      "id": "D08",
+      "dimension": "消耗调整",
+      "db_value": 1270,
+      "expected_difference": true,
+      "passed": true
+    },
+    {
+      "id": "E01",
+      "dimension": "时长等价",
+      "db_value": 9000,
+      "expected_difference": false,
+      "passed": true
+    },
+    {
+      "id": "E02",
+      "dimension": "概率等价",
+      "db_value": 630,
+      "expected_difference": false,
+      "passed": true
+    },
+    {
+      "id": "O01",
+      "dimension": "同域不同礼包限购",
+      "db_value": 3,
+      "expected_difference": false,
+      "passed": true
+    },
+    {
+      "id": "O02",
+      "dimension": "同域不同礼包价格",
+      "db_value": 4100,
+      "expected_difference": false,
+      "passed": true
+    }
+  ],
+  "query_nonempty_rows": {
+    "localized_offer_join": 9,
+    "reward_multihop_join": 48,
+    "reward_group_by": 12,
+    "growth_between": 36,
+    "unshelved_anti_join": 3,
+    "disabled_switch": 3,
+    "active_window": 2,
+    "union_research_join": 12
+  },
+  "sensitive_scan": {
+    "configured_term_count": 0,
+    "scanned_files": 42,
+    "hits": 0,
+    "status": "not_configured"
+  },
+  "max_file_lines": 380,
+  "max_function_lines": 40
+}

@@ -1,0 +1,62 @@
+game_name: "星域远征"
+genre: "sci-fi-slg"
+language: "zh-CN"
+currencies:
+  - "星铢"
+  - "晶核"
+  - "人民币分"
+  - "元"
+unit_conventions:
+  second:
+    symbol: "秒"
+    canonical: "second"
+    factor: 1.0
+  millisecond:
+    symbol: "毫秒"
+    canonical: "second"
+    factor: 0.001
+  minute:
+    symbol: "分钟"
+    canonical: "second"
+    factor: 60.0
+  hour:
+    symbol: "小时"
+    canonical: "second"
+    factor: 3600.0
+  day:
+    symbol: "天"
+    canonical: "second"
+    factor: 86400.0
+  basis_point:
+    symbol: "万分比"
+    canonical: "ratio"
+    factor: 0.0001
+  permille:
+    symbol: "千分比"
+    canonical: "ratio"
+    factor: 0.001
+  percent:
+    symbol: "%"
+    canonical: "ratio"
+    factor: 0.01
+  fen:
+    symbol: "分"
+    canonical: "yuan"
+    factor: 0.01
+  yuan:
+    symbol: "元"
+    canonical: "yuan"
+    factor: 1.0
+doc_source_dir: "knowledge"
+eval_dataset_path: ""
+table_manifest_path: "mysql/TABLE_MANIFEST.json"
+prompt_context: "你是《星域远征》游戏策划与配置知识库助手。当前线上数据库 starfield_cfg 固定存放 V1.2 生效配置；涉及 V1.0/V1.1 历史演进时需区分版本，不得将历史留档误判为文档错误。"
+anaphora_markers:
+  - "它"
+  - "这个"
+  - "该礼包"
+  - "该设施"
+  - "该道具"
+  - "该系统"
+  - "这个活动"
+  - "上面那个"

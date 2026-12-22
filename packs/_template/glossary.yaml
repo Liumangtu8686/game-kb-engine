@@ -1,0 +1,6 @@
+domain_terms: []
+aliases: {}
+entity_types:
+  - "系统"
+  - "道具"
+  - "活动"

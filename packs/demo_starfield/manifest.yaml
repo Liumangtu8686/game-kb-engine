@@ -1,0 +1,8 @@
+project_id: demo_starfield
+display_name: "星域远征（Starfield Demo）"
+pack_version: "1.2.0"
+schema_version: "1.0"
+environment: "demo"
+db_enabled: true
+data_version: "V1.2"
+description: "原创模拟 SLG/科幻游戏演示包，包含 100 张 sx_ 前缀配置表与 V1.0-V1.2 策划文档。"

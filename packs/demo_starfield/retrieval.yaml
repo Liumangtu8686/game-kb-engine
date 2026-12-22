@@ -1,0 +1,11 @@
+embedding_model: "BAAI/bge-m3"
+embedding_dim: 1024
+rerank_model: "BAAI/bge-reranker-v2-m3"
+rerank_mode: "api"
+top_k: 5
+refusal_top1_threshold: 0.30
+rerank_min_score: 0.03
+golden_qa_min_score: 0.85
+golden_qa_direct_return_threshold: 0.95
+prod_namespace: "prod"
+advisory_lock_seed: "demo_starfield_v1"

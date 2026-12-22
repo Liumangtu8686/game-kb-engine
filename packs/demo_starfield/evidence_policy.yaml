@@ -1,0 +1,62 @@
+source_priority:
+  - "db"
+  - "doc"
+  - "golden_qa"
+db_authority_note: "涉及《星域远征》当前线上 V1.2 具体数值、限购、冷却与开关状态，一律以 MySQL starfield_cfg 配置表为唯一真理。"
+doc_authority_note: "策划文档负责解释玩法机制、规则流程与 V1.0/V1.1 历史版本留档，文中示例数值不得替代当前线上配置。"
+conflict_tolerance: 0.000001
+unit_scales:
+  second:
+    symbol: "秒"
+    canonical: "second"
+    factor: 1.0
+  millisecond:
+    symbol: "毫秒"
+    canonical: "second"
+    factor: 0.001
+  minute:
+    symbol: "分钟"
+    canonical: "second"
+    factor: 60.0
+  hour:
+    symbol: "小时"
+    canonical: "second"
+    factor: 3600.0
+  day:
+    symbol: "天"
+    canonical: "second"
+    factor: 86400.0
+  basis_point:
+    symbol: "万分比"
+    canonical: "ratio"
+    factor: 0.0001
+  permille:
+    symbol: "千分比"
+    canonical: "ratio"
+    factor: 0.001
+  percent:
+    symbol: "%"
+    canonical: "ratio"
+    factor: 0.01
+  fen:
+    symbol: "分"
+    canonical: "yuan"
+    factor: 0.01
+  yuan:
+    symbol: "元"
+    canonical: "yuan"
+    factor: 1.0
+currency_symbols:
+  - "星铢"
+  - "晶核"
+  - "人民币分"
+  - "分"
+  - "元"
+refusal_phrases_strong:
+  - "现有文档中未提及"
+  - "未找到相关记录"
+  - "无法从现有资料确认"
+refusal_phrases_weak:
+  - "文档中未明确说明"
+  - "资料未提及具体数值"
+golden_qa_require_scope_match: true

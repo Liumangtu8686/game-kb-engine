@@ -1,0 +1,13 @@
+{
+  "golden_qa": 5,
+  "badcases": 7,
+  "eval_reports": 3,
+  "retrieval_config": 1,
+  "bound_demo_docs": [
+    "a/SF_A01.md",
+    "a/SF_A02.md",
+    "a/SF_A03.md",
+    "a/SF_A04.md"
+  ],
+  "generated_at_fixed_base": "2026-12-01T10:00:00+00:00"
+}

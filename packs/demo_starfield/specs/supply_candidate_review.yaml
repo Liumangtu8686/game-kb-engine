@@ -1,0 +1,48 @@
+simulated: true
+review_method: 逐张查看原始 PNG，按 Markdown 对应段落与紧邻图注核对；不依赖文件名推断。
+figures:
+  - file: SF_A01_entry.png
+    candidate: Code_Generated_Image.png
+    sha256: 7d4d5e76cd28dc126ccc310193854ae8aefdb1fe0b1cf5a5fcd5410256585e6f
+    decision: adopt_original
+    reason: 已确认入口匹配：左侧黄色实线补给入口及免费礼盒红点，右侧青色虚线限时弹促动态入口；标注明确只在有效未购时出现。
+  - file: SF_A01_overall.png
+    candidate: Gemini_SF_A01_overall.png
+    sha256: 6abbf17e97fc7ad575267541b2b5fc0179ec5c82fdff1eac8de3811432b5aa22
+    decision: adopt_original
+    reason: 标题蓝色虚线、货币条绿色虚线、分页栏品红虚线及左下返回对应图2；触发特惠位于每日补给之前。
+  - file: SF_A01_daily_page.png
+    candidate: Gemini_SF_A01_daily_page.png
+    sha256: ac54c4a930db1ae1dd0253f5a6e321317456d50cec2813ec6e6a79ad50f914cb
+    decision: adopt_original
+    reason: 标题和倒计时、右上免费礼盒红点、立绘占位及下方纵向卡片对应图3；图内已注明价格和倒计时仅为示例。
+  - file: SF_A01_free_claimed.png
+    candidate: Gemini_SF_A01_free_claimed.png
+    sha256: cfc53c0da24113b85a72e0fd334f66af4f244b816350929585c9414670213485
+    decision: adopt_original
+    reason: 左侧未领红点，右侧已领压暗绿勾，并写明刷新前不可点击，符合图4状态差分。
+  - file: SF_A01_card_states.png
+    candidate: Gemini_SF_A01_card_states.png
+    sha256: 9a264dba40fd26d1157e8f042c5e3b8b6a225deefd96005682fd99401c2bad4a
+    decision: adopt_original
+    reason: 左侧可购示例价1800分、挂件和半格奖励槽，右侧售罄灰按钮及隐藏赠送气泡，对应图5。
+  - file: SF_A01_badge_bubble_slice.png
+    candidate: Gemini_SF_A01_badge_bubble_slice.png
+    sha256: c0b422a6b413fc6c929d011ae60da75d7d03b850469c1e5b04dd02ed2d49126f
+    decision: adopt_original
+    reason: 按钮挂件局部切片：左侧有气泡角标及D01限购示例，右侧不留占位框，对应图6；不把局部切片当完整卡片。
+  - file: SF_A01_reward_popup.png
+    candidate: Gemini_SF_A01_reward_popup.png
+    sha256: 75d0d113f0bfdd143dba7a1a71b04cfda13485a12f0259d8ec6e3cda1b7b04e4
+    decision: adopt_original
+    reason: 四列换行奖励网格、数量角标和领取按钮，标注点击关闭并刷新卡片，符合图7。
+  - file: SF_A01_routine_page.png
+    candidate: Gemini_SF_A01_routine_page.png
+    sha256: 0d69afd271ac3beea8efdb7f8891ca9c91f587fb69bd7f76fc2ae91afa7d0870
+    decision: retain_generated
+    reason: 内容属于周期补给，但前两张卡片的限购3次红字与额外+40气泡局部叠压，限购标注不够清楚；保留现有高清生成图，未覆盖。
+  - file: SF_A01_limited_popup.png
+    candidate: Gemini_SF_A01_limited_popup.png
+    sha256: 89c053620a59d840e61b3f2dd4788a8cec08224aa33eded364f3a05547684597
+    decision: adopt_original
+    reason: 居中弹窗、右上X、倒计时、奖励和价格按钮、左右切换箭头均匹配图9，并注明剩余时间升序及单礼包隐藏箭头。

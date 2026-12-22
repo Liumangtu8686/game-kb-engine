@@ -1,0 +1,28 @@
+source_priority:
+  - "doc"
+  - "golden_qa"
+db_authority_note: ""
+doc_authority_note: "本项目为纯文档知识库，所有玩法规则与数值说明均以策划文档为准。"
+conflict_tolerance: 0.000001
+unit_scales:
+  second:
+    symbol: "秒"
+    canonical: "second"
+    factor: 1.0
+  minute:
+    symbol: "分钟"
+    canonical: "second"
+    factor: 60.0
+  hour:
+    symbol: "小时"
+    canonical: "second"
+    factor: 3600.0
+currency_symbols:
+  - "灵石"
+  - "仙玉"
+refusal_phrases_strong:
+  - "现有文档中未提及"
+  - "未找到相关记录"
+refusal_phrases_weak:
+  - "文档中未明确说明"
+golden_qa_require_scope_match: true

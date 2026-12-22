@@ -1,0 +1,54 @@
+{
+  "simulated": true,
+  "status": "passed",
+  "template_unchanged": true,
+  "markdown": {
+    "image_references": 9,
+    "relative_paths": "passed",
+    "adjacent_captions": "passed",
+    "distinct_pngs": 9,
+    "canonical_case_checks": [
+      "D01",
+      "D02",
+      "D04"
+    ]
+  },
+  "html": {
+    "embedded_pngs": 9,
+    "embedded_bytes_match": true,
+    "browser_decoded_images": 9
+  },
+  "docx": {
+    "embedded_figures": 9,
+    "old_template_media_reused": 0,
+    "personal_metadata": "cleared",
+    "old_person_tokens_found": 0,
+    "unknown_fields_blank": true,
+    "rendered_pages": 13,
+    "visually_reviewed_pages": 13
+  },
+  "evidence": {
+    "existing_sf_a01_daily_term_count": 0,
+    "existing_sf_a01_limited_term_count": 0,
+    "categories": "simulated_design_pending",
+    "price_example_fen": 1800,
+    "offline_seed_fen": 2300,
+    "live_database_queried": false,
+    "unknown_person_fields": "blank",
+    "unknown_ui_numbers": "placeholder"
+  },
+  "privacy": {
+    "png_metadata": "cleared_without_pixel_changes",
+    "text_private_token_hits": 0,
+    "visual_images_reviewed": 9,
+    "legacy_game_screenshots_imported": 0
+  },
+  "archive": {
+    "file_count": 17,
+    "crc": "passed",
+    "all_file_bytes_match": true,
+    "relative_image_paths_in_archive": 9,
+    "archive": "SF_A01_星域远征_游戏效果图文档包.zip",
+    "archive_bytes": 58441560
+  }
+}
