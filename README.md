@@ -64,11 +64,15 @@ flowchart TB
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements-phase2.txt -r requirements-phase3.txt chromadb jieba rank-bm25 sentence-transformers "python-dotenv[cli]"
+.\.venv\Scripts\pip.exe install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
 按需填写 LLM API Key（如 `DEEPSEEK_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY`）以及线上精排所需的 `SILICONFLOW_API_KEY` 或 `RERANK_API_KEY`。首次向量编码或本地精排需要下载模型，也可提前配置本地模型缓存。
+
+> **首次上手两种验收目标：**
+> - **目标 A（仅体验界面与配置发布/回滚）**：保持 `.env` 默认 `STORAGE_BACKEND=local` 即可一键启动，打开 `/chat`、`/workbench` 及 `/health`。
+> - **目标 B（完整文档入库 + 有引用问答 + 双 Pack 检索隔离）**：按下方「PostgreSQL 16 + pgvector」小节初始化独立 PG 库，将 `STORAGE_BACKEND=postgres` 并填写 `DATABASE_URL`，再执行文档入库（或通过 `/workbench` 上传/审批）。Pack 开关与目录由 `packs/<id>/manifest.yaml`（`db_enabled`）、`project.yaml`（`doc_source_dir`）与 `retrieval.yaml`（模型/命名空间）控制。
 
 > **本地演示鉴权说明（避免首次启动被 401 卡住）：**
 > - `.env.example` 默认 `WORKBENCH_ADMIN_TOKEN=` 为空、`WORKBENCH_TRUST_GATEWAY_HEADERS=false`、`WORKBENCH_ALLOW_INSECURE_LOCAL_DEV=true`，且服务监听 `127.0.0.1`。此组合允许本机单人体验 `/workbench` 的管理操作。
@@ -81,7 +85,6 @@ Copy-Item .env.example .env
 ```powershell
 # 模式 A：纯文档模式（db_enabled: false，启动跳过 db_mcp 握手）
 $env:PROJECT_PACK = "packs/demo_doc_only"
-New-Item -ItemType Directory -Path packs/demo_doc_only/docs -Force | Out-Null
 .\start_all.ps1
 
 # 模式 B：文档 + 100 张只读 MySQL 配置表（在关闭模式 A 后执行）

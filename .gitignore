@@ -61,4 +61,6 @@ Thumbs.db
 
 # Internal docs & agent rules (local only)
 docs/
+!packs/demo_doc_only/docs/
+!packs/demo_doc_only/docs/.gitkeep
 .agents/

@@ -24,6 +24,7 @@
       <div class="topbar-right">
         <span id="pack-identity-pill" class="badge mono" title="当前实例加载的只读项目身份与生效发布（通过 PROJECT_PACK 重启切换）">PACK: loading...</span>
         <span id="health-pill" class="health-pill">CHECKING...</span>
+        <button id="open-releases-btn" type="button" class="btn btn-sm">🚀 发布与回滚</button>
         <button id="open-retrieval-cfg-btn" type="button" class="btn btn-sm">⚙️ 全局检索配置</button>
       </div>
     </header>
@@ -450,6 +451,46 @@
         <button id="rc-cancel-btn" type="button" class="btn">关闭</button>
         <button id="rc-save-btn" type="button" class="btn btn-primary">保存并全局固定</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: Release Publish & Rollback -->
+  <div id="releases-modal" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width:720px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 style="margin:0;">🚀 配置发布快照与一键回滚</h3>
+        <span id="rel-reindex-badge" class="badge">查询期可热发布</span>
+      </div>
+      <div class="small muted">当前生效发布：<strong id="rel-active-label" class="mono">draft</strong></div>
+      <div id="rel-error-banner" class="status-line hidden"></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>新发布 ID（留空自动生成）</label><input id="rel-new-id" class="input-control mono" type="text" placeholder="例如 rel_v1" /></div>
+        <div class="form-group"><label>KB Revision（入库参数变更需递增）</label><input id="rel-kb-revision" class="input-control mono" type="number" min="0" value="0" /></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group"><label>查询期 Top-K / 拒答阈值</label>
+          <div class="form-row-2">
+            <input id="rel-top-k" class="input-control mono" type="number" min="1" max="50" />
+            <input id="rel-refusal-th" class="input-control mono" type="number" min="0" max="1" step="0.01" />
+          </div>
+        </div>
+        <div class="form-group"><label>入库期模型 / 切块目标字数</label>
+          <div class="form-row-2">
+            <input id="rel-embed-model" class="input-control mono" type="text" />
+            <input id="rel-chunk-target" class="input-control mono" type="number" min="100" max="4000" />
+          </div>
+        </div>
+      </div>
+      <div class="form-group"><label>发布备注</label><input id="rel-notes" class="input-control" type="text" placeholder="记录本次参数调优或重建原因" /></div>
+      <div class="modal-actions">
+        <button id="rel-save-draft-btn" type="button" class="btn">保存草稿</button>
+        <button id="rel-publish-btn" type="button" class="btn btn-primary">固化发布并激活</button>
+        <button id="rel-close-btn" type="button" class="btn">关闭</button>
+      </div>
+      <table class="data-table" style="margin-top:12px;">
+        <thead><tr><th>Release ID</th><th>KB Rev</th><th>状态与备注</th><th>操作</th></tr></thead>
+        <tbody id="rel-history-tbody"></tbody>
+      </table>
     </div>
   </div>
 

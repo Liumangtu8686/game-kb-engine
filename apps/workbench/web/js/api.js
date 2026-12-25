@@ -69,7 +69,11 @@ export async function requestJson(url, options = {}) {
   }
   if (!resp.ok) {
     const msg = extractErrorMessage(parsed, `HTTP ${resp.status}`);
-    throw new Error(msg);
+    const err = new Error(msg);
+    err.status = resp.status;
+    err.code = parsed && typeof parsed === "object" ? (parsed.code || "") : "";
+    err.body = parsed;
+    throw err;
   }
   return parsed;
 }
@@ -151,6 +155,11 @@ export const api = {
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return requestJson(`/api/admin/feedback/events${suffix}`);
   },
+  fetchReleaseDraft: () => requestJson("/api/admin/releases/draft"),
+  updateReleaseDraft: (payload) => requestJson("/api/admin/releases/draft", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  }),
   fetchReleases: () => requestJson("/api/admin/releases"),
   publishRelease: (payload) => requestJson("/api/admin/releases/publish", {
     method: "POST",
@@ -220,7 +229,9 @@ export const api = {
   uploadIngestionDraft: async (file) => {
     const form = new FormData();
     form.append("file", file);
-    const resp = await fetch("/api/ingestion/drafts/upload", { method: "POST", body: form });
+    const adminToken = getAdminToken();
+    const headers = adminToken ? { "X-Admin-Token": adminToken } : {};
+    const resp = await fetch("/api/ingestion/drafts/upload", { method: "POST", headers, body: form });
     const text = await resp.text();
     let parsed = null;
     try { parsed = text ? JSON.parse(text) : null; } catch { parsed = text; }

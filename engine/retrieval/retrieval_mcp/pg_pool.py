@@ -49,12 +49,13 @@ class ReadOnlyPGPool:
         if not dsn.strip():
             raise StoreIOError("STORAGE_BACKEND=postgres 时必须配置 DATABASE_URL")
         self._masked_dsn = mask_dsn(dsn)
+        self._connect_timeout = max(1, connect_timeout)
         self._pool = ConnectionPool(
             conninfo=dsn,
             min_size=max(1, min_size),
             max_size=max(min_size, max_size),
             kwargs={
-                "connect_timeout": max(1, connect_timeout),
+                "connect_timeout": self._connect_timeout,
                 "options": _READ_ONLY_OPTIONS,
             },
             open=True,
@@ -63,8 +64,8 @@ class ReadOnlyPGPool:
 
     @contextmanager
     def connection(self) -> Iterator[Any]:
-        """借出一条只读事务连接。"""
-        with self._pool.connection() as conn:
+        """借出一条只读事务连接（限时获取，避免 PG 不可达时长阻塞）。"""
+        with self._pool.connection(timeout=float(self._connect_timeout)) as conn:
             yield conn
 
     def close(self) -> None:

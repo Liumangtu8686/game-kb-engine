@@ -99,6 +99,7 @@ class AppHealthResponse(BaseModel):
     data_version: str = ""
     active_release_id: str = ""
     db_enabled: bool = False
+    db_degraded_reason: str = ""
     mcp_servers: dict[str, bool] = Field(default_factory=dict)
     mcp_circuits: dict[str, str] = Field(default_factory=dict)
     mcp_tools: list[str] = Field(default_factory=list)
@@ -310,6 +311,11 @@ def _register_health_route(
             data_version=settings.project_context.manifest.data_version if settings.project_context else "",
             active_release_id=active_ptr.active_release_id if active_ptr else "",
             db_enabled=settings.project_context.db_enabled if settings.project_context else False,
+            db_degraded_reason=(
+                resolved_mcp.get_domain_degraded_reason("db")
+                if hasattr(resolved_mcp, "get_domain_degraded_reason")
+                else ""
+            ),
             mcp_servers=mcp_servers,
             mcp_circuits=resolved_mcp.get_circuit_status(),
             mcp_tools=tools,

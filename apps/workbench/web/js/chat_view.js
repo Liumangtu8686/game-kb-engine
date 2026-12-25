@@ -543,21 +543,16 @@ async function submitBadcaseModal() {
   if (!msg || !msg.trace) return;
   const reason = document.getElementById("badcase-reason").value;
   const note = document.getElementById("badcase-note").value.trim();
-  const gapReason = note ? `[${reason}] ${note}` : `[${reason}] 用户点踩反馈`;
   try {
-    await api.submitEvolutionFeedback({
+    const ev = await api.submitFeedbackEvent({
       vote: "down",
-      question: msg.trace.standalone_query || msg.trace.original_query || "未记录问题",
-      answer: msg.answer,
-      reason: gapReason,
-      request_id: msg.trace.request_id || "",
-      mode: msg.trace.mode || "",
-      intent: msg.trace.intent || "",
-      top1_score: Number(msg.trace.top1_score || 0),
+      reason,
+      note,
+      answer: msg.answer || "",
+      trace: msg.trace,
     });
-    const res = await api.createBadcase({ reason, note, answer: msg.answer, trace: msg.trace });
     document.getElementById("badcase-modal").classList.remove("open");
-    showToast(`已记录盲区与 Badcase (${res.badcase_id})`, "success");
+    showToast(`已记录反馈至隔离待审池 (${ev.event_id})`, "success");
   } catch (err) {
     showToast(`提交失败: ${err.message}`, "error");
   }
@@ -659,6 +654,26 @@ function bindProviderInputs() {
   loadEnvProviderConfig();
 }
 
+async function handleThumbUpClick(msgIdx) {
+  const msg = state.messages[msgIdx];
+  if (!msg?.trace) {
+    showToast("该条回答缺少 Trace，无法提交反馈", "error");
+    return;
+  }
+  try {
+    const ev = await api.submitFeedbackEvent({
+      vote: "up",
+      reason: "helpful",
+      note: "",
+      answer: msg.answer || "",
+      trace: msg.trace,
+    });
+    showToast(`感谢反馈！已记入待审池 (${ev.event_id})`, "success");
+  } catch (err) {
+    showToast(`反馈提交失败: ${err.message}`, "error");
+  }
+}
+
 function bindThreadEvents() {
   const thread = document.getElementById("chat-thread");
   const handleZoom = (e) => {
@@ -709,15 +724,7 @@ function bindThreadEvents() {
     }
     const upBtn = e.target.closest("[data-thumb-up]");
     if (upBtn) {
-      const msg = state.messages[Number(upBtn.dataset.thumbUp)];
-      if (msg?.trace) {
-        api.submitEvolutionFeedback({
-          vote: "up",
-          question: msg.trace.standalone_query || msg.trace.original_query || "满意反馈",
-          request_id: msg.trace.request_id || "",
-        }).catch(() => {});
-      }
-      showToast("感谢反馈！回答已标记为满意", "success");
+      handleThumbUpClick(Number(upBtn.dataset.thumbUp));
       return;
     }
     const downBtn = e.target.closest("[data-thumb-down]");

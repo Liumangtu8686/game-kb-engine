@@ -78,12 +78,24 @@ async def verify_downstream_project_handshakes(
     if not expected_pid:
         return
     for service_name, health_url, required in _collect_target_services(settings, mcp_registry):
+        is_optional_db = not required
         try:
             payload = await _fetch_health_json(http_client, health_url, service_name)
-        except ProjectHandshakeMismatchError:
+        except ProjectHandshakeMismatchError as exc:
             if required:
                 raise
+            if hasattr(mcp_registry, "mark_domain_degraded"):
+                mcp_registry.mark_domain_degraded("db", str(exc))
             logger.warning("handshake_skipped_optional_offline service=%s url=%s", service_name, health_url)
             continue
         validate_service_handshake(expected_pid, payload, service_name)
+        if is_optional_db:
+            db_ok = payload.get("status") == "ok" and payload.get("mysql_reachable") is not False
+            if not db_ok:
+                reason = str(payload.get("unavailable_reason") or payload.get("detail") or "mysql_unreachable")
+                if hasattr(mcp_registry, "mark_domain_degraded"):
+                    mcp_registry.mark_domain_degraded("db", reason)
+                logger.warning("handshake_db_degraded service=%s reason=%s", service_name, reason)
+            elif hasattr(mcp_registry, "clear_domain_degraded"):
+                mcp_registry.clear_domain_degraded("db")
         logger.info("handshake_ok service=%s project_id=%s", service_name, expected_pid)

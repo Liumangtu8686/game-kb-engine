@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -27,15 +28,43 @@ from engine.schemas import MCPServerConfig, MCPServersFileConfig, MCPToolSpec
 logger = logging.getLogger(__name__)
 
 
+def _derive_mcp_endpoint(raw_url: str) -> str:
+    cleaned = raw_url.strip().rstrip("/")
+    if not cleaned:
+        return ""
+    return cleaned if cleaned.endswith("/mcp") else f"{cleaned}/mcp"
+
+
+def _apply_env_url_overrides(cfg: MCPServersFileConfig) -> MCPServersFileConfig:
+    """当环境变量显式配置端口/URL 时，同步对齐 doc/db MCP 端点，避免修改一处连到旧端口。"""
+    doc_override = _derive_mcp_endpoint(os.environ.get("RETRIEVAL_MCP_URL", ""))
+    db_override = _derive_mcp_endpoint(os.environ.get("DB_MCP_URL", ""))
+    if not db_override and os.environ.get("DB_MCP_PORT", "").strip():
+        db_host = os.environ.get("DB_MCP_HOST", "127.0.0.1").strip() or "127.0.0.1"
+        db_port = os.environ.get("DB_MCP_PORT", "").strip()
+        db_override = f"http://{db_host}:{db_port}/mcp"
+    if not doc_override and not db_override:
+        return cfg
+    updated: list[MCPServerConfig] = []
+    for server in cfg.servers:
+        if server.domain == "doc" and doc_override:
+            updated.append(server.model_copy(update={"url": doc_override}))
+        elif server.domain == "db" and db_override:
+            updated.append(server.model_copy(update={"url": db_override}))
+        else:
+            updated.append(server)
+    return cfg.model_copy(update={"servers": updated})
+
+
 def load_mcp_servers_config(config_path: Path | None = None) -> MCPServersFileConfig:
-    """从 YAML 读取 MCP Server 注册配置。"""
+    """从 YAML 读取 MCP Server 注册配置（并尊重 RETRIEVAL_MCP_URL / DB_MCP_URL 环境变量）。"""
     target = config_path or DEFAULT_MCP_SERVERS_YAML
     if not target.exists():
         logger.warning("mcp_servers.yaml not found at %s", target)
         return MCPServersFileConfig(servers=[])
     raw_text = target.read_text(encoding="utf-8")
     parsed = yaml.safe_load(raw_text) or {}
-    return MCPServersFileConfig.model_validate(parsed)
+    return _apply_env_url_overrides(MCPServersFileConfig.model_validate(parsed))
 
 
 def _build_client_for_server(server_cfg: MCPServerConfig) -> BaseMCPClient:
@@ -61,6 +90,7 @@ class MCPRegistry:
         self._config_path = config_path or DEFAULT_MCP_SERVERS_YAML
         self._clients: dict[str, BaseMCPClient] = {}
         self._breakers: dict[str, MCPCircuitBreaker] = {}
+        self._degraded_domains: dict[str, str] = {}
         self._tools: dict[str, MCPToolSpec] = {}
         self._safe_name_to_mcp: dict[str, str] = {}
         self._cb_failure_threshold = cb_failure_threshold
@@ -126,15 +156,31 @@ class MCPRegistry:
             statuses[name] = ok
         return statuses
 
+    def mark_domain_degraded(self, domain: str, reason: str) -> None:
+        """标记指定业务域处于后端不可用降级态（即使 MCP 进程存活也阻止路由误调）。"""
+        self._degraded_domains[domain] = reason.strip() or f"{domain}_degraded"
+
+    def clear_domain_degraded(self, domain: str) -> None:
+        """清除指定业务域的降级标记。"""
+        self._degraded_domains.pop(domain, None)
+
+    def get_domain_degraded_reason(self, domain: str) -> str:
+        """返回指定业务域当前的降级原因（未降级返回空字符串）。"""
+        return self._degraded_domains.get(domain, "")
+
     def is_domain_available(self, domain: str) -> bool:
-        """判断指定域（如 doc / db）是否存在且未处于熔断打开状态。"""
+        """判断指定域（如 doc / db）是否存在、未降级且未处于熔断打开状态。"""
+        if domain in self._degraded_domains:
+            return False
         for name, client in self._clients.items():
             if client.domain == domain and self._breakers[name].allow_request():
                 return True
         return False
 
     def list_tools_by_domain(self, domain: str) -> list[MCPToolSpec]:
-        """返回指定域下已缓存且未熔断的工具列表。"""
+        """返回指定域下已缓存、未降级且未熔断的工具列表。"""
+        if domain in self._degraded_domains:
+            return []
         return [
             spec
             for spec in self._tools.values()

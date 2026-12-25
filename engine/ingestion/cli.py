@@ -120,9 +120,14 @@ def _create_store(
     settings: IngestionSettings,
     qa_only: bool,
     dry_run: bool,
+    vector_backend: str | None = None,
 ) -> BaseIngestionStore | None:
     if qa_only:
         return None
+    storage_backend = os.environ.get("STORAGE_BACKEND", "").strip().lower()
+    if dry_run and (storage_backend == "local" or not settings.database_url.strip()):
+        logger.warning("STORAGE_BACKEND=local 或 DATABASE_URL 未配置，--dry-run 将基于空基线估算新增文档")
+        return _EmptyReadOnlyBaselineStore()
     if settings.database_url.strip():
         return PostgresIngestionStore(
             dsn=settings.database_url,
@@ -130,9 +135,9 @@ def _create_store(
             max_size=settings.pg_pool_max_size,
             connect_timeout=settings.pg_connect_timeout_sec,
         )
-    if dry_run:
-        logger.warning("DATABASE_URL 未配置，--dry-run 将基于空基线估算新增文档")
-        return _EmptyReadOnlyBaselineStore()
+    effective_backend = (vector_backend or settings.vector_backend).strip().lower()
+    if effective_backend == VECTOR_BACKEND_PGVECTOR:
+        raise IngestionConfigError("pgvector 入库模式必须配置 DATABASE_URL（当前为空）")
     return None
 
 
@@ -194,7 +199,12 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     store: BaseIngestionStore | None = None
     try:
-        store = _create_store(settings, qa_only=args.qa_only, dry_run=args.dry_run)
+        store = _create_store(
+            settings,
+            qa_only=args.qa_only,
+            dry_run=args.dry_run,
+            vector_backend=args.vector_backend,
+        )
         chunker = MarkdownDocChunker(
             target_chars=settings.chunk_target_chars,
             max_chars=settings.chunk_max_chars,

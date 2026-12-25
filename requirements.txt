@@ -1,0 +1,18 @@
+# Unified runtime & test dependencies for doc-rag-workbench (Windows/Linux/macOS)
+-r requirements-phase2.txt
+-r requirements-phase3.txt
+
+# Core retrieval, hybrid BM25 + vector store & local/remote embeddings
+jieba>=0.42.1
+rank-bm25>=0.2.2
+chromadb>=0.5.0
+sentence-transformers>=3.0.0
+numpy>=1.26.0
+
+# Environment loading & FastAPI multipart file uploads
+python-dotenv[cli]>=1.0.0
+python-multipart>=0.0.9
+
+# Optional local reranker / PyTorch inference backend (local_rerank_server.py)
+torch>=2.0.0
+transformers>=4.40.0

@@ -195,8 +195,7 @@ class ChatOrchestrator:
         trace.intent = decision.intent
         trace.intent_reason = decision.reason
         if decision.degraded_from is not None:
-            self._append_warning(trace, decision.reason)
-            trace.db_degraded_reason = decision.reason
+            self._apply_db_degraded_reason(trace, decision.reason)
         yield (
             "status",
             {
@@ -212,6 +211,16 @@ class ChatOrchestrator:
             iterator = self._stream_fast(request, resolved_cfg, trace, start_perf)
         async for event in iterator:
             yield event
+
+    def _apply_db_degraded_reason(self, trace: ChatTrace, base_reason: str) -> None:
+        detail = (
+            self._mcp.get_domain_degraded_reason(MCP_DOMAIN_DB)
+            if hasattr(self._mcp, "get_domain_degraded_reason")
+            else ""
+        )
+        full_reason = f"{base_reason}；底层原因：{detail}" if detail and detail not in base_reason else base_reason
+        self._append_warning(trace, full_reason)
+        trace.db_degraded_reason = full_reason
 
     async def _rewrite_fast_query(
         self,
@@ -266,9 +275,11 @@ class ChatOrchestrator:
         trace.standalone_query = plan.standalone_query or request.question.strip()
         trace.rewritten_query = trace.standalone_query
         if plan.degraded_from is not None:
-            self._append_warning(trace, plan.reason)
+            base_reason = plan.db_unavailable_reason or plan.reason
             if plan.degraded_from in (QueryIntent.DB_ONLY, QueryIntent.HYBRID):
-                trace.db_degraded_reason = plan.db_unavailable_reason or plan.reason
+                self._apply_db_degraded_reason(trace, base_reason)
+            else:
+                self._append_warning(trace, base_reason)
         logger.info(
             "deep_query_planned request_id=%s layer=%s route=%s topic_shift=%s standalone=%s doc_queries=%s db_intent=%s",
             trace.request_id,
