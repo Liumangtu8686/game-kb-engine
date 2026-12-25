@@ -85,13 +85,23 @@ elif storage_backend == "postgres":
         with psycopg.connect(dsn, connect_timeout=timeout_sec) as conn:
             with conn.cursor() as cur:
                 cur.execute("SELECT 1")
+                required_tables = {
+                    "documents",
+                    "parent_chunks",
+                    "child_chunks",
+                    "retrieval_configs",
+                    "kb_state",
+                    "ingestion_drafts",
+                    "chunk_annotations",
+                    "sandbox_build_jobs",
+                }
                 cur.execute(
                     "SELECT table_name FROM information_schema.tables "
-                    "WHERE table_schema = 'public' AND table_name IN "
-                    "('documents', 'parent_chunks', 'child_chunks', 'retrieval_configs')"
+                    "WHERE table_schema = 'public' AND table_name = ANY(%s)",
+                    (sorted(required_tables),),
                 )
                 found = {row[0] for row in cur.fetchall()}
-                missing = sorted({"documents", "parent_chunks", "child_chunks", "retrieval_configs"} - found)
+                missing = sorted(required_tables - found)
                 if missing:
                     sys.stderr.write(
                         f"[preflight] PostgreSQL is reachable but missing tables {missing}. "
@@ -168,7 +178,7 @@ if ($PackInfo.db_enabled) {
     Assert-PortFree -Port ([int]$DbMcpPort) -ServiceLabel "db_mcp"
 }
 
-$safeRetrievalUrl = ($env:RETRIEVAL_MCP_URL -replace '://[^/@]+@', '://***@')
+$safeRetrievalUrl = (($env:RETRIEVAL_MCP_URL -replace '://[^/@]+@', '://***@') -replace '\?.*$', '')
 Write-Host "[doc-rag-workbench] Pack=$($PackInfo.project_id) db_enabled=$($PackInfo.db_enabled) storage=$($PackInfo.storage_backend) retrieval=$safeRetrievalUrl"
 
 # Bypass Windows system proxy for local loopback health check
@@ -177,6 +187,7 @@ Write-Host "[doc-rag-workbench] Pack=$($PackInfo.project_id) db_enabled=$($PackI
 $rerankProc = $null
 $dbMcpProc = $null
 $mcpProc = $null
+$workerProc = $null
 $llmExitCode = 0
 
 try {
@@ -287,10 +298,29 @@ try {
         throw "Timed out waiting for retrieval_mcp health check at $healthUrl"
     }
 
+    if ($PackInfo.storage_backend -eq "postgres" -and $env:START_INGESTION_WORKER -ne "false") {
+        # Default auto-launched worker to draft-only mode unless INGESTION_WATCH_ENABLED is explicitly configured,
+        # preventing accidental cross-Pack deletion if a user switches Pack before switching DATABASE_URL.
+        if ([string]::IsNullOrWhiteSpace($env:INGESTION_WATCH_ENABLED)) {
+            $env:INGESTION_WATCH_ENABLED = "false"
+        }
+        Write-Host "[doc-rag-workbench] [3.5/5] Starting ingestion worker (PG draft consumer, watch=$($env:INGESTION_WATCH_ENABLED)) ..."
+        $workerProc = Start-Process -FilePath $PythonExe `
+            -ArgumentList "-m", "engine.ingestion.worker" `
+            -WorkingDirectory $RootDir `
+            -NoNewWindow `
+            -PassThru
+        $null = $workerProc.Handle
+    }
+
     Write-Host "[doc-rag-workbench] [4/5] retrieval_mcp ready. Starting llm_app on http://${LlmHost}:${LlmPort} ..."
     & $PythonExe -m uvicorn apps.workbench.main:app --host $LlmHost --port $LlmPort
     $llmExitCode = if ($null -ne $LASTEXITCODE) { [int]$LASTEXITCODE } else { 0 }
 } finally {
+    if ($workerProc -ne $null -and -not $workerProc.HasExited) {
+        Write-Host "[doc-rag-workbench] Stopping ingestion worker (PID $($workerProc.Id)) ..."
+        Stop-Process -Id $workerProc.Id -Force -ErrorAction SilentlyContinue
+    }
     if ($rerankProc -ne $null -and -not $rerankProc.HasExited) {
         Write-Host "[doc-rag-workbench] [5/5] Stopping local_rerank (PID $($rerankProc.Id)) ..."
         Stop-Process -Id $rerankProc.Id -Force -ErrorAction SilentlyContinue

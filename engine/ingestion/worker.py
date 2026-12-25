@@ -22,6 +22,7 @@ from engine.ingestion.chunker import MarkdownDocChunker
 from engine.ingestion.config import (
     DEFAULT_INDEX_NAMESPACE,
     EXIT_OK,
+    STAGING_DIR_NAME,
     IngestionSettings,
     load_project_dotenv,
 )
@@ -97,13 +98,25 @@ class IngestionWorker:
             )
         return summary
 
+    def _consume_trigger_marker(self) -> bool:
+        """检查并消费工作台 /api/ingestion/trigger 写入的 .staging/.trigger_scan 立即巡检标记。"""
+        marker = self._settings.source_dir / STAGING_DIR_NAME / ".trigger_scan"
+        if not marker.exists():
+            return False
+        try:
+            marker.unlink(missing_ok=True)
+        except OSError as exc:
+            logger.warning("Failed to remove trigger marker %s: %s", marker, exc)
+        return True
+
     def tick(self, force_dir_scan: bool = False) -> dict[str, Any]:
         """执行单次 Worker 调度周期。"""
         draft_counts = self.poll_drafts_once()
         sandbox_job = self._sandbox_builder.poll_once() if self._sandbox_builder is not None else None
+        triggered = self._consume_trigger_marker()
         now_mono = time.monotonic()
         sync_summary: SyncSummary | None = None
-        if force_dir_scan or (now_mono - self._last_dir_scan_at) >= self._settings.poll_interval_sec:
+        if force_dir_scan or triggered or (now_mono - self._last_dir_scan_at) >= self._settings.poll_interval_sec:
             self._last_dir_scan_at = now_mono
             sync_summary = self.poll_data_once()
         return {"drafts": draft_counts, "sandbox": sandbox_job, "sync": sync_summary}

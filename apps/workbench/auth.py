@@ -21,6 +21,13 @@ logger = logging.getLogger(__name__)
 
 _BEARER_PREFIX = "bearer "
 _VALID_ROLES = frozenset({"anonymous", "viewer", "admin", "maintainer"})
+_LOOPBACK_CLIENT_HOSTS = frozenset({"127.0.0.1", "::1", "localhost", "testclient"})
+
+
+def _is_loopback_request(request: Request) -> bool:
+    client = getattr(request, "client", None)
+    host = (getattr(client, "host", None) or "").strip().lower()
+    return host in _LOOPBACK_CLIENT_HOSTS
 
 
 class AuthPrincipal(BaseModel):
@@ -88,7 +95,7 @@ class TokenAndGatewayIdentityProvider:
             if gw_principal is not None:
                 return gw_principal
 
-        if not expected_token and not trust_gateway and allow_local_dev:
+        if not expected_token and not trust_gateway and allow_local_dev and _is_loopback_request(request):
             return AuthPrincipal(subject="local-dev", role="admin", auth_method="local_dev_bypass")
 
         return None

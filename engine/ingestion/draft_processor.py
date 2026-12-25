@@ -202,12 +202,14 @@ class DraftProcessor:
         if not md_file.exists():
             err = f"暂存目录缺少待入库 Markdown 文件: {md_file}"
             return self._save_draft_state(draft, DraftStatus.REJECTED, DraftRiskLevel.HIGH, error_message=err)
+        db_committed = False
         try:
             raw_md = md_file.read_text(encoding="utf-8")
-            promote_staging_to_data(staging_dir, self._settings.source_dir, draft.doc_id)
-            rel_path = f"{Path(draft.doc_id).stem}/{draft.doc_id}"
+            rel_path = draft.doc_id if "/" in draft.doc_id else f"{Path(draft.doc_id).stem}/{draft.doc_id}"
             bundle = self._chunker.parse(draft.doc_id, rel_path, raw_md)
             self._pgvector_writer.upsert_bundle_acid(bundle, doc_metadata=draft.doc_metadata)
+            db_committed = True
+            promote_staging_to_data(staging_dir, self._settings.source_dir, draft.doc_id)
             updated = self._save_draft_state(
                 draft, DraftStatus.INDEXED, draft.risk_level,
                 qa_report=draft.qa_report, agent_audit_report=draft.agent_audit_report,
@@ -221,6 +223,11 @@ class DraftProcessor:
             return updated
         except Exception as exc:
             logger.exception("draft index failed draft_id=%s", draft.draft_id)
+            if db_committed:
+                try:
+                    self._pgvector_writer.delete_doc_acid(draft.doc_id)
+                except Exception:
+                    logger.warning("Failed to compensate PG commit after promote error doc_id=%s", draft.doc_id)
             return self._save_draft_state(
                 draft, DraftStatus.REJECTED, DraftRiskLevel.HIGH, error_message=str(exc)
             )

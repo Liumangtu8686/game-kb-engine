@@ -403,6 +403,9 @@ class PgVectorHybridRetriever:
                 warning = describe_rerank_failure(exc, cfg)
                 logger.warning("Rerank degraded to fused ranking: %s", warning)
                 warnings.append(warning)
+                for item in candidates:
+                    # 保留 RRF 融合排序，但将置信分恢复到 [0,1] 语义尺度，避免 1/(k+rank) 被 min_score/拒答阈值误杀
+                    item["sim"] = max(float(item.get("dense_sim") or 0.0), float(item.get("sim") or 0.0))
         t4 = time.perf_counter()
         if cfg.min_score > 0:
             candidates = [c for c in candidates if c.get("sim", 0.0) >= cfg.min_score]

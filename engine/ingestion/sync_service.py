@@ -129,6 +129,9 @@ class IncrementalSyncService:
             if (self._store is not None or not dry_run)
             else {}
         )
+        source_docs, bundles, qa_report, quiet_skipped = self._align_ids_with_existing(
+            source_docs, bundles, qa_report, quiet_skipped, existing
+        )
         if not qa_report.passed and not isolate:
             diff = self._compute_diff(source_docs, bundles, existing, quiet_skipped)
             return self._handle_qa_failure(
@@ -151,6 +154,41 @@ class IncrementalSyncService:
         return self._apply_live_sync(
             run_id, diff, qa_report, valid_bundles, skipped_docs, started_at, started_monotonic
         )
+
+    def _align_ids_with_existing(
+        self,
+        source_docs: list[SourceDocument],
+        bundles: list[ParsedDocumentBundle],
+        qa_report: IngestionQAReport,
+        quiet_skipped: set[str],
+        existing: dict[str, ExistingDocState],
+    ) -> tuple[list[SourceDocument], list[ParsedDocumentBundle], IngestionQAReport, set[str]]:
+        """对齐工作台审批落盘文档（同步映射 docs/bundles/qa_report/quiet_skipped），避免误删与 QA 脱钩。"""
+        if not existing:
+            return source_docs, bundles, qa_report, quiet_skipped
+        rel_to_id = {st.rel_path: did for did, st in existing.items() if st.rel_path}
+        if not rel_to_id:
+            return source_docs, bundles, qa_report, quiet_skipped
+        aligned_docs: list[SourceDocument] = []
+        aligned_bundles: list[ParsedDocumentBundle] = []
+        id_remap: dict[str, str] = {}
+        for doc, bundle in zip(source_docs, bundles):
+            mapped_id = rel_to_id.get(doc.rel_path)
+            if mapped_id and doc.doc_id not in existing and mapped_id != doc.doc_id:
+                id_remap[doc.doc_id] = mapped_id
+                aligned_docs.append(doc.model_copy(update={"doc_id": mapped_id}))
+                aligned_bundles.append(self._chunker.parse(mapped_id, doc.rel_path, doc.raw_text))
+            else:
+                aligned_docs.append(doc)
+                aligned_bundles.append(bundle)
+        mapped_quiet = {rel_to_id.get(qid, qid) for qid in quiet_skipped}
+        if id_remap and qa_report.issues:
+            remapped_issues = [
+                issue.model_copy(update={"doc_id": id_remap.get(issue.doc_id, issue.doc_id)})
+                for issue in qa_report.issues
+            ]
+            qa_report = qa_report.model_copy(update={"issues": remapped_issues})
+        return aligned_docs, aligned_bundles, qa_report, mapped_quiet
 
     def _require_store(self) -> BaseIngestionStore:
         if self._store is None:

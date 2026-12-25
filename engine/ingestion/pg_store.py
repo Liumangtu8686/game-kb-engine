@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import logging
+import re
 from typing import Any, Iterator, Sequence
 from urllib.parse import urlsplit, urlunsplit
 
@@ -35,21 +36,26 @@ from engine.ingestion.schemas import (
 logger = logging.getLogger(__name__)
 
 
+_KV_SECRET_RE = re.compile(r"(?i)\b(password|passfile)\s*=\s*(?:'(?:\\.|[^'])*'|\"(?:\\.|[^\"])*\"|\S+)")
+_PG_URI_PREFIXES = ("postgresql://", "postgres://")
+
+
 def mask_dsn(dsn: str) -> str:
-    """脱敏 PostgreSQL DSN，严禁在日志或异常中泄露密码。"""
+    """脱敏 PostgreSQL DSN（支持 URI 密码、查询参数与 libpq 键值串），严禁泄露凭据。"""
     if not dsn:
         return ""
-    try:
-        parts = urlsplit(dsn)
-        if not parts.password:
-            return dsn
-        host_port = parts.hostname or ""
-        if parts.port:
-            host_port = f"{host_port}:{parts.port}"
-        netloc = f"{parts.username}:***@{host_port}" if parts.username else host_port
-        return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
-    except ValueError:
-        return "***"
+    stripped = dsn.strip()
+    if stripped.lower().startswith(_PG_URI_PREFIXES):
+        try:
+            parts = urlsplit(stripped)
+            host_port = parts.hostname or ""
+            if parts.port:
+                host_port = f"{host_port}:{parts.port}"
+            netloc = f"{parts.username}:***@{host_port}" if parts.username else host_port
+            return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
+        except ValueError:
+            return "***"
+    return _KV_SECRET_RE.sub(r"\1=***", dsn)
 
 
 def _utc_now() -> datetime:

@@ -12,9 +12,17 @@ from engine.schemas import ProviderRuntimeConfig
 def resolve_provider_runtime_config(
     runtime: ProviderRuntimeConfig,
     settings: LLMAppSettings,
+    registered_providers: set[LLMProvider] | None = None,
 ) -> ProviderRuntimeConfig:
     """将请求体配置与服务端环境变量回退合并，不修改入参且绝不外泄密钥。"""
     resolved = runtime.model_copy(deep=True)
+    if "provider" not in runtime.model_fields_set and settings.default_llm_provider.strip():
+        try:
+            candidate = LLMProvider(settings.default_llm_provider.strip().lower())
+            if registered_providers is None or candidate in registered_providers:
+                resolved.provider = candidate
+        except ValueError:
+            pass
     if resolved.provider == LLMProvider.DEEPSEEK:
         resolved.api_key = resolved.api_key.strip() or settings.deepseek_api_key
         resolved.base_url = resolved.base_url.strip() or settings.deepseek_base_url
@@ -68,4 +76,8 @@ class LLMClientFactory:
 
     def resolve_config(self, runtime: ProviderRuntimeConfig) -> ProviderRuntimeConfig:
         """结合服务端环境变量解析最终运行时配置。"""
-        return resolve_provider_runtime_config(runtime, self._settings)
+        return resolve_provider_runtime_config(
+            runtime,
+            self._settings,
+            registered_providers=set(self._clients.keys()),
+        )

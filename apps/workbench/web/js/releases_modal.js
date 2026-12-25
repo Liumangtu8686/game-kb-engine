@@ -108,7 +108,7 @@ async function handleSaveDraft() {
 async function handlePublishRelease() {
   setBanner("");
   const releaseId = document.getElementById("rel-new-id").value.trim();
-  const kbRevision = Number(document.getElementById("rel-kb-revision").value || 0);
+  const kbRevision = Number(document.getElementById("rel-kb-revision").value || DEFAULT_DRAFT_PARAMS.kb_revision);
   const notes = document.getElementById("rel-notes").value.trim();
   try {
     const snap = await api.publishRelease({
